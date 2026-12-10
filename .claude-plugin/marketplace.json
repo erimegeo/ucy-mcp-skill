@@ -1,6 +1,9 @@
 {
   "name": "uzaycaginda",
-  "owner": { "name": "Uzay Çağında Yolculuk" },
+  "description": "Uzay Çağında Yolculuk (uzaycaginda.org) için Claude eklentileri.",
+  "owner": {
+    "name": "Uzay Çağında Yolculuk"
+  },
   "plugins": [
     {
       "name": "ucy-mcp",
