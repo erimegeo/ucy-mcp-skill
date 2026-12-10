@@ -1,0 +1,96 @@
+# Hata kodları
+
+Araç hataları `HTTP <durum> <KOD>: <ileti>` biçiminde gelir. Güncel liste: https://uzaycaginda.org/dokumanlar/mcp-baslangic.md
+
+**Genel kural:**
+- **401 ve 403:** Tekrar deneme. Anahtar ya da yetki düzelmeden sonuç değişmez; kullanıcıya hangi iznin eksik olduğunu söyle.
+- **429 ve 503:** Bekleyip (`Retry-After` varsa o kadar) bir kez daha dene.
+- **409:** Durumu yeniden oku, sonra karar ver.
+- **400:** Girdiyi düzelt; aynı girdiyle tekrar deneme.
+
+## Kimlik ve erişim
+
+| Kod | Anlamı | Ne yap |
+|---|---|---|
+| `MALFORMED_TOKEN` (401) | Başlık `Bearer <anahtar>` biçiminde değil | Kurulumu düzelt; claude.ai'da anahtar "Bearer" olmadan yapıştırılır |
+| `UNKNOWN_TOKEN` (401) | Anahtar tanınmıyor | Kullanıcı yeni anahtar oluşturur |
+| `EXPIRED_TOKEN` (401) | Anahtarın süresi dolmuş | Kullanıcı yeni anahtar oluşturur |
+| `REVOKED_TOKEN` (401) | Anahtar iptal edilmiş | Kullanıcı yeni anahtar oluşturur |
+| `AUTH_BLOCKED` (429) | Çok fazla başarısız deneme | `Retry-After` kadar bekle |
+| `BROWSER_REJECTED` (403) | İstek tarayıcıdan geldi | Bağlantıyı istemciden (uygulama, terminal, sunucu) kur |
+| `MCP_ACCESS_DISABLED` (403) | Hesabın MCP erişimi kapalı | Kullanıcı yöneticiye başvurur |
+| `USER_BANNED` (403) | Hesap askıda | — |
+| `SOURCE_NOT_ALLOWED` (403) | Anahtar belirli ağlarla sınırlı, istek o ağdan gelmiyor | Kullanıcı anahtarı kontrol eder |
+| `TOO_MANY_KEYS` | En çok 5 etkin anahtar | Kullanıcı birini iptal eder |
+
+## Yetki
+
+| Kod | Anlamı |
+|---|---|
+| `ACTION_NOT_ALLOWED` (403) | Anahtarın bu işlem için izni yok (şemadaki `action` listesine bak) |
+| `NO_STARSHIP_PERMISSION` (403) | Hesabın Starship paylaşma yetkisi yok |
+| `NO_NEWS_PERMISSION` (403) | Hesabın haber yazma yetkisi yok |
+| `PUBLISH_NOT_ALLOWED` (403) | İşlem yayına alacak ama "Onaysız yayın" izni yok. Ansiklopedide `status: "draft"` ile taslak kaydedilebilir |
+| `NOT_AUTHOR` (403) | Kayıt sana ait değil, tam yetki de yok |
+| `ON_HOLD` (403) | Haber incelemede, düzenlenemez |
+
+## Bulunamadı ve durum çakışması
+
+| Kod | Anlamı |
+|---|---|
+| `NOT_FOUND` (404) | Kayıt yok ya da görmeye yetkin yok (başkasının taslağı yokmuş gibi görünür) |
+| `NOT_ARCHIVABLE` (409) | Starship `delete`: yalnız yayındaki ya da onay bekleyen güncelleme; haber `archive`: yalnız yayındaki haber |
+| `NOT_ARCHIVED` (409) | `restore`: yalnız arşivdeki kayıt geri getirilebilir |
+| `DUPLICATE_SOURCE` (409) | Starship: bu kaynak için zaten güncelleme var; `existing_id` döner |
+| `NEWS_ID_CONFLICT`, `SLUG_CONFLICT` (409) | Haber zaten oluşmuş olabilir ya da adres üretilemedi. Önce `list` ile bak, yoksa tekrar dene |
+| `REVISION_CONFLICT` (409) | Ansiklopedi sayfası sen okuduktan sonra değişti; `current_revision_number` döner. Yeniden `get` et |
+
+## Girdi
+
+| Kod | Anlamı |
+|---|---|
+| `INVALID_INPUT` (400) | Girdi şemaya uymuyor |
+| `ID_REQUIRED` (400) | `id` verilmemiş |
+| `ID_OR_SLUG_REQUIRED` (400) | `get`: `id` ya da `slug` gerekli |
+| `PAGE_ID_REQUIRED` (400) | Ansiklopedi `archive` / `unarchive`: `page_id` gerekli |
+| `BASE_REVISION_REQUIRED` (400) | Ansiklopedi `update`: `base_revision_number` gerekli |
+| `QUERY_INVALID` (400) | Ansiklopedi `search`: `query` 2–100 karakter |
+| `TITLE_REQUIRED`, `TITLE_TOO_LONG` (400) | Başlık boş ya da uzun (Starship 120, haber 200) |
+| `EXCERPT_REQUIRED`, `EXCERPT_TOO_LONG` (400) | Haber özeti boş ya da 300 karakterden uzun |
+| `CONTENT_EMPTY`, `CONTENT_TOO_LONG` (400) | İçerik boş ya da sınırı aşıyor (Starship görünen 400 / saklanan 2000; haber 60.000) |
+| `CATEGORY_INVALID` (400) | Haber kategorisi 16 kategoriden biri değil |
+| `SOURCES_REQUIRED`, `SOURCES_INVALID` (400) | Haber kaynakları eksik ya da geçersiz; 1–10 https kaynak |
+| `SOURCE_REQUIRED` (400) | Starship `source_url` verilmemiş |
+| `SOURCE_INVALID` (400) | Kaynak geçerli bir https adresi değil |
+| `SOURCE_NOT_IN_CONTENT` (400) | Starship kaynak adresi içerikte bağlantı olarak yok |
+| `HOST_NOT_ALLOWED` (400) | Bir bağlantı izin verilen sitelerden değil ya da https değil |
+| `NO_CHANGES` (400) | Haber `update`: değişecek alan yok |
+| `IMAGES_INVALID` (400) | `images` liste değil ya da 10'dan çok görsel |
+
+## Görsel
+
+Haber ve Starship'te görsel hatası işlemi durdurmaz: kayıt görselsiz yapılır, yanıtta `image: "skipped"` ve `image_error` gelir. Ansiklopedi `upload_image`'da ise hata olarak döner.
+
+| Kod | Anlamı | Ne yap |
+|---|---|---|
+| `IMAGE_URL_INVALID` | Adres https değil, geçersiz ya da izin verilmeyen bir adres (sitenin kendisi, özel ağ) | Doğrudan, herkese açık https dosya adresi ver |
+| `IMAGE_FETCH_FAILED` | Görsel indirilemedi | Başka bir boyut ya da küçük resim (thumb) adresi dene; Commons'ta 1280–2560 px |
+| `IMAGE_TOO_LARGE` | 10 MB'tan büyük ya da çözünürlük çok yüksek | Daha küçük sürümü ver |
+| `IMAGE_TYPE_INVALID` | Desteklenmeyen biçim (ör. SVG, HTML sayfası) | JPEG, PNG, WebP, GIF ya da AVIF dosyasının kendisini ver |
+| `IMAGE_TIMEOUT` | İndirme zamanında bitmedi (haber görsel adımı ~60 sn) | Daha küçük dosya ver ya da sonra `update` ile ekle |
+| `IMAGE_PROCESS_FAILED`, `IMAGE_REJECTED` | Görsel işlenemedi ya da kabul edilmedi | Başka görsel dene |
+| `IMAGE_NOT_PLACED` | Haber `images`: görselin içerikte yer tutucusu (`<p>{{gorsel:N}}</p>`) yok | Yer tutucuyu ekle |
+| `IMAGE_SOURCE_INVALID` | Görselin kaynak sayfası adresi geçersiz | https sayfa adresi ver |
+
+Not: Haberde hareketli GIF durağan görsele dönüşür (yalnız ilk kare kalır). Animasyon önemliyse görsel yerine metinde kaynağa bağlantı ver ve açıklamaya "animasyon" yazma.
+
+## Sınırlar ve sunucu
+
+| Kod | Anlamı |
+|---|---|
+| `RATE_LIMITED` (429) | Hız sınırı; `Retry-After` kadar bekle |
+| `DAILY_CAP` (429) | Günlük yazma sınırı doldu; ertesi güne kadar yazma yapılamaz |
+| `TEMPORARY_ERROR` (503) | Geçici hata; biraz sonra tekrar dene |
+| `INTERNAL_ERROR` (500) | Beklenmeyen hata; bir kez tekrar dene, sürerse kullanıcıya bildir |
+
+Yalnız otomatik pilot anahtarlarında görülenler: `NEWS_DAILY_CAP`, `AUTOPILOT_DISABLED`.

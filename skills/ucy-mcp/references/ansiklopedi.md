@@ -1,0 +1,177 @@
+# `ansiklopedi` aracı
+
+Güncel belge: https://uzaycaginda.org/dokumanlar/ansiklopedi-mcp.md
+
+UCY ansiklopedisi ortak yazılan, kaynaklı ve Türkçe bir uzay ansiklopedisidir; adresi `https://uzaycaginda.org/ansiklopedi/<slug>`. Sitedeki yazma ve düzenleme kuralları MCP'de de aynen geçerlidir.
+
+## İşlemler ve izinler
+
+| İzin | İşlem | Ne yapar |
+|---|---|---|
+| Oku | `search` | Başlıkta arar: yayındaki sayfalar ve görebildiğin taslaklar. `query` (2–100 karakter), `limit` (1–50, varsayılan 20). Döner: `id`, `title`, `slug`, `status`, `updated_at`. |
+| Oku | `get` | Sayfanın güncel hâli. Alan: `id` ya da `slug`. |
+| Oku | `categories` | Etkin sistem kategorileri: `id`, `name`, `slug`, `path`, `parent_id`, `depth_level`, `article_count`. |
+| Yaz | `create` | Yeni sayfa. |
+| Yaz | `upload_image` | Görseli verilen adresten site indirir ve ansiklopedi görseli olarak yükler. |
+| Düzenle | `update` | Var olan sayfayı yeni revizyonla değiştirir. |
+| Sil | `archive` | Sayfayı arşive alır (geri alınabilir). Alan: `page_id`. Sitede admin ya da editör rolü de gerekir. |
+| Sil | `unarchive` | Arşivdeki sayfayı yeniden yayına alır. "Onaysız yayın" izni ve sitede admin ya da editör rolü gerekir. Alan: `page_id`. |
+
+**Onaysız yayın** ansiklopedi için ayrı bir izindir:
+- Yoksa `create` `status: "publish"` ile `PUBLISH_NOT_ALLOWED` (403) döner. `status` verilmezse ya da `"draft"` ise sayfa taslak olarak oluşur.
+- Yoksa yayındaki sayfaya `update` de reddedilir, ama `status: "draft"` ile o sayfa için **kişisel taslak** kaydedilebilir. Kişisel taslak, kullanıcının o sayfa için kaydettiği ve yalnız kendisinin gördüğü değişiklik önerisidir. Yayındaki metni değiştirmez; kullanıcı sitede düzenleme ekranında devam edebilir.
+
+Sayfanın düzenleme kuralı (`edit_permission`: `public`, `verified_only`, `restricted`) MCP'de de geçerlidir. Bu kuralı yalnız admin ya da editör değiştirebilir.
+
+## `get` yanıtı
+
+`page` nesnesinde şunlar gelir:
+- `id`, `title`, `slug`, `status`, `article_type`, `edit_permission`, `updated_at`, `published_at`, `url`;
+- `content_html`, `references`, `infobox_data`, `meta_description`;
+- `featured_image_url`, `featured_image_source`;
+- `revision_number`;
+- `categories`: `[{ id, is_primary, name, path, is_custom }]`.
+
+## `create` alanları
+
+| Alan | Zorunlu | Kural |
+|---|---|---|
+| `title` | evet | En çok 500 karakter. Türkçe yaygın adı kullan (ör. "Kármán çizgisi"). |
+| `slug` | evet | `^[a-z0-9][a-z0-9-]{0,199}$`. Türkçe karakterler ASCII'ye çevrilir: ş→s, ı→i, ğ→g, ü→u, ö→o, ç→c. Ör. `karman-cizgisi`, `turksat-6a`. Önce `search` ile kullanılmadığından emin ol. |
+| `article_type` | evet | 16 türden biri (aşağıda). |
+| `content_html` | önerilir | Biçim: [ansiklopedi-bicim.md](ansiklopedi-bicim.md). |
+| `infobox_data` | önerilir | Bilgi kutusu: [ansiklopedi-bilgi-kutusu.md](ansiklopedi-bilgi-kutusu.md). |
+| `references` | önerilir | Kaynak nesneleri (aşağıda). İçerikteki her kaynak rozetinin karşılığı burada olmalı. |
+| `meta_description` | önerilir | ~250 karakter, 2 cümle, arama motoru özeti. Yayındakiler 195–300 karakter. |
+| `categories` | önerilir | Sistem kategori kimlikleri (`categories` işleminden). 2–3 farklı kategori seç. |
+| `primary_category` | önerilir | `categories` içinden biri. |
+| `custom_categories` | hayır | Serbest kategori adları. |
+| `featured_image_url` | hayır | Kapak: `upload_image` (`purpose: "cover"`) ile yüklenmiş adres. |
+| `featured_image_source` | kapak varsa evet | `{ "sourceName": "NASA · Kamu malı", "sourceDescription": "…", "sourceLink": "https://…" }`. `sourceName` zorunlu ve boş olamaz (≤500); `sourceDescription` (≤500) ve `sourceLink` (https, ≤500) isteğe bağlı. |
+| `status` | hayır | `draft` (varsayılan) ya da `publish` (onaysız yayın ister). |
+| `edit_summary` | yayında evet | Kısa düzenleme özeti, ör. "Yeni madde: Kármán çizgisi". |
+
+**`article_type` değerleri:**
+
+| Değer | Tür |
+|---|---|
+| `celestial_body` | Gök cismi |
+| `spacecraft_mission` | Uzay aracı / görev |
+| `physics_astrophysics` | Fizik ve astrofizik |
+| `astronomy` | Astronomi |
+| `space_agency` | Uzay ajansı / kuruluş (şirketler dahil) |
+| `space_history` | Uzay tarihi / kişi |
+| `space_technology` | Uzay teknolojisi |
+| `astrobiology` | Astrobiyoloji |
+| `space_law` | Uzay hukuku / politika |
+| `future_concepts` | Gelecek teknoloji / kavram |
+| `planetary_science` | Gezegen bilimi |
+| `basic_concept` | Temel kavram |
+| `space_medicine` | Uzay tıbbı |
+| `earth_space` | Dünya ve uzay |
+| `event` | Etkinlik |
+| `general` | Genel |
+
+## `update`: tam değiştirme
+
+`update` yeni bir revizyon yazar ve **içerik alanlarını gönderdiğinle değiştirir**:
+- `content_html` verilmezse sayfa boşalır.
+- `infobox_data` verilmezse `{}` olur.
+- `references` verilmezse `[]` olur.
+- `meta_description` verilmezse silinir.
+
+Kapak görseli (`featured_image_url`, `featured_image_source`) verilmezse korunur. `''` ya da `null` verilirse temizlenir.
+
+Doğru düzenleme sırası:
+
+1. `get` ile sayfayı oku ve `revision_number` değerini not et.
+2. Alanları al:
+   - `content_html`, `infobox_data`, `references`, `meta_description`: hepsini gönder.
+   - `title` ve `article_type`: verilmezse korunur; göndermek de zararsız.
+   - `slug`: gönderme. Adresi değiştirmek bütün bağlantıları kırar.
+   - `categories`: `get`'teki listeden `is_custom: false` olanların `id`'lerini `categories`'e yaz. `is_primary: true` olanın `id`'si `primary_category` olur. `is_custom: true` olanların `name`'lerini `custom_categories`'e yaz. Yoksa serbest kategoriler düşer.
+3. Yalnız değişmesi gereken yeri değiştir:
+   - Metni ve HTML'i başka hiçbir yerde değiştirme. Yeniden biçimlendirme, kaçış karakterlerini (`&amp;`, `&quot;`) çözme ya da ekleme. `get`'ten gelen HTML zaten sitenin saklama biçimindedir.
+   - Aynı yanlış bilgi `infobox_data` ya da `meta_description` içinde de geçiyorsa orada da düzelt.
+   - Düzelttiğin cümle bir zaman damgası span'ı (`data-ts-*`) içindeyse span'ı koru. Bilgi yenilendiyse `data-ts-from` ve gerekirse `data-ts-to` ile `data-ts-expires` değerlerini güncelle; `data-ts-id`'yi değiştirme.
+4. Kaynak:
+   - Düzeltme kaynaklı olmalı. Var olan kaynaklardan biri doğru bilgiyi veriyorsa onun rozetini kullan.
+   - Yeni kaynak gerekiyorsa `references` listesinin sonuna ekle. Numarası mevcut en büyük numaradan bir fazla olsun. `id`'si şu anki milisaniye zaman damgası olsun ve mevcutlardan farklı olsun.
+   - Var olan numaraları değiştirme. Yeni rozet metinde erken bir yerde geçse de sıra bozulabilir; bunu kabul et.
+5. `update` ile `id`, `base_revision_number` (= okuduğun `revision_number`), alanlar ve kısa bir `edit_summary` gönder.
+   - **Yayındaki sayfa:** `status` vermezsen ya da `"publish"` verirsen değişiklik anında yayına çıkar; bunun için onaysız yayın izni gerekir. `"draft"` verirsen kişisel taslak olur.
+   - **Taslak sayfa:** `status` verilmezse taslak kalır.
+6. 409 `REVISION_CONFLICT` gelirse sayfa arada değişmiştir. Yeniden `get` et, değişikliğini güncel hâle uygula ve tekrar dene. Başkasının değişikliğini ezme.
+
+Var olan bir maddeye yapılan düzeltme kaynaklı olmalı. Kaldırdığın bilginin neden yanlış olduğunu `edit_summary`'de kısaca yaz.
+
+## Görseller: `upload_image`
+
+1. Görselin Wikimedia Commons ya da resmî ajans sayfasını aç; lisansı ve yazarı doğrula.
+2. `upload_image` çağır:
+   - `image_url`: doğrudan dosya adresi. https; JPEG, PNG, WebP, GIF ya da AVIF; en çok 10 MB, en çok 50 megapiksel.
+   - `purpose`: `"cover"` ya da `"content"` (varsayılan).
+   - SVG desteklenmez. Commons'taki SVG için PNG küçük resmini kullan: `…/thumb/…/x.svg/1280px-x.svg.png`.
+   - Commons'ta tam boyutlu asıl dosya bazen indirilemez (`IMAGE_FETCH_FAILED`). Bu durumda 1280–2560 px'lik thumb adresini dene; bir kez yeniden denemek de yeterli olabilir.
+3. Yanıt: `{ asset_id, src, w480, orig, srcset, width, height, thumbhash }`.
+4. Kullanım:
+   - **Kapak:** `featured_image_url` = `src`. Bilgi kutusunda da görünmesi için `infobox_data.image_url` = aynı `src`. `featured_image_source` nesnesini doldur. Kapak görselini içerikte tekrar kullanma.
+   - **İçerik görseli:** Dönen alanlarla görsel bloğunu `content_html` içine kendin yaz; biçim [ansiklopedi-bicim.md](ansiklopedi-bicim.md) §8'de.
+
+Her `upload_image` günlük yazma sınırına sayılır. Kullanmayacağın görseli yükleme.
+
+## Kaynak (`references`) nesneleri
+
+Her kaynak bir nesnedir. Doldurulan alanlar:
+
+| Alan | Değer |
+|---|---|
+| `id` | 13 haneli milisaniye zaman damgası, string (ör. `"1791269614193"`); her kaynak için farklı. |
+| `number` | 1'den başlayan sıra (sayı). İçerikteki `data-ref-number` ile aynı. |
+| `type` | `scientific_website` (resmî/kurumsal site), `news`, `scientific_article`, `thesis`, `primary_source`, `magazine`. |
+| `title` | Kaynağın kendi başlığı, birebir. İçerikteki `data-ref-title` ile **harfi harfine** aynı olmalı. |
+| `url` | https adresi. |
+| `author` | Kurum ya da yayın adı (ör. "NASA", "Anadolu Ajansı", "Resmî Gazete"). |
+| `siteName` | Site adı. |
+| `year` | `"YYYY"`. |
+| `publishDate` | `"YYYY-AA-GG"`; bilinmiyorsa `""`. |
+| `accessDate` | Erişim günü `"YYYY-AA-GG"`. |
+
+Örnek:
+
+```json
+{
+  "id": "1791269614193", "number": 9, "type": "news",
+  "title": "Sanayi ve Teknoloji Bakanı Mehmet Fatih Kacır oldu",
+  "url": "https://www.aa.com.tr/tr/ekonomi/sanayi-ve-teknoloji-bakani-mehmet-fatih-kacir-oldu/2913787",
+  "author": "Anadolu Ajansı", "siteName": "Anadolu Ajansı",
+  "year": "2023", "publishDate": "2023-06-03", "accessDate": "2026-10-06"
+}
+```
+
+Kaynak seçimi:
+- Birincil kaynakları tercih et: kurumun resmî sitesi, resmî belgeler, basın bültenleri, hakemli yayınlar.
+- Haber için saygın kuruluşları kullan: AA, Reuters, SpaceNews, Space.com, NASASpaceflight, resmî ajans siteleri.
+- Vikipedi'yi kaynak bulmak için kullan ama kaynak olarak gösterme.
+- Her kaynak gerçek, ilgili ve tekrarsız olsun; sayı amaç değildir.
+
+## Madde yazma kalitesi
+
+- **Tarafsızlık:** Ansiklopedik, tarafsız ve akıcı bir Türkçe kullan.
+- **Kaynak:** Her olgusal cümle en az bir kaynak rozetiyle bağlanır. Rozeti yalnız açıp okuduğun sayfaya ver.
+- **Belirsizlik:** Kesin olmayanı metinde belirt ("kaynaklara göre", "resmî olarak doğrulanmamıştır", "farklı kaynaklarda … olarak geçmektedir").
+- **Uzunluk:** Uzunluğu konunun önemi ve kaynak bolluğu belirler, dolgu yapma.
+  - Büyük kurum, araç ya da program: 20–40 bin karakter HTML.
+  - Orta konu: 10–20 bin karakter.
+  - Küçük konu: 5–10 bin karakter.
+  - Güvenilir bilgi azsa kısa ama doğru yaz: en az giriş, 2 bölüm ve kaynaklar.
+- **Uzayla dolaylı ilgili konu** (bir üniversite, banka, bakanlık gibi): Önce konunun kendisini doğru anlat, sonra uzayla ilgisini kaynaklı ayrı bir bölümde ver.
+- **Eskiyebilecek bilgi:** Görevdeki kişi, güncel sayı ya da planlanan tarih gibi bilgileri zaman damgası span'ıyla işaretle (bkz. [ansiklopedi-bicim.md](ansiklopedi-bicim.md) §6).
+
+## Sık durumlar
+
+- **`PUBLISH_NOT_ALLOWED`:** Onaysız yayın izni yok. `status: "draft"` ile tekrar dene; yayındaki sayfada kişisel taslak kaydedilir. Kullanıcıya editör onayı gerektiğini söyle.
+- **409 `REVISION_CONFLICT`:** Sayfa arada değişti. `get` ile güncel `revision_number` değerini al ve yeniden dene.
+- **`BASE_REVISION_REQUIRED`:** `update`'te `base_revision_number` verilmemiş.
+- **`create` yayın yerine taslak oluşturdu:** `status` verilmedi. Yayın için `status: "publish"` ver; bunun için onaysız yayın izni gerekir.
+- **Araç listede yok:** Anahtarda ansiklopedi izni yok.

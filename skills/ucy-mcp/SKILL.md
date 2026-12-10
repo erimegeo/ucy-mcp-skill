@@ -1,0 +1,122 @@
+---
+name: ucy-mcp
+description: Uzay Çağında Yolculuk (UCY, uzaycaginda.org) sitesinin MCP sunucusunu doğru kullanma rehberi. Haber yazma ve düzenleme (`haber`), Starship anlık güncellemesi (`starship`), ansiklopedi maddesi arama, okuma, yazma ve düzenleme (`ansiklopedi`); bağlantı kurulumu, izinler, alan sınırları, görsel ekleme, ansiklopedinin HTML biçimi ve hata kodları. Kullanıcı Uzay Çağında, UCY ya da uzaycaginda.org'da haber, Starship paylaşımı veya ansiklopedi maddesiyle ilgili herhangi bir şey istediğinde ya da `haber`, `starship`, `ansiklopedi` adlı MCP araçları (uzaycaginda sunucusu) bağlıyken bu skill'i HER ZAMAN kullan, yalnız okumak için bile. "Siteye haber at", "Starship'e şunu yaz", "ansiklopediye madde ekle", "şu maddeyi düzelt", "UCY MCP'yi bağla" gibi istekler bu skill'in işidir. Use this skill for any task on the Uzay Çağında (UCY) space-science site through its MCP server.
+---
+
+# Uzay Çağında (UCY) MCP
+
+Uzay Çağında Yolculuk, Türkçe bir uzay bilimi iletişim platformudur: haberler, makaleler, ortak yazılan bir ansiklopedi, Starship anlık akışı ve topluluk. MCP sunucusu, kullanıcının **kendi hesabıyla ve kendi izinleri dahilinde** bu içeriklerin bir kısmını bir yapay zekâ ajanına açar.
+
+- Sunucu: `https://uzaycaginda.org/api/mcp` (Streamable HTTP, `Authorization: Bearer ucyat_…`)
+- Araçlar: `starship`, `haber`, `ansiklopedi`. İstemciye göre adları `mcp__uzaycaginda__haber` gibi görünebilir. Her araç tek bir `action` alanıyla çalışır.
+- Herkese açık güncel belgeler: `https://uzaycaginda.org/dokumanlar/<slug>.md`. MCP için `mcp-baslangic`, `haber-mcp`, `ansiklopedi-mcp`, `starship-anlik`. Her seferinde okuman gerekmez. Bir hata bu skill'le açıklanamıyorsa ya da bir kural tutmuyorsa belgeye bak; belge bu skill'den yenidir.
+
+## Başlamadan önce
+
+1. **Araçlara bak.** `haber`, `starship` ya da `ansiklopedi` yoksa bağlantı kurulmamış ya da anahtarda o türün izni yoktur. Kullanıcıya [references/kurulum.md](references/kurulum.md)'deki adımları anlat. Anahtarı sohbete yapıştırmasını isteme: anahtar hesabın kendisi gibidir, istemcinin ayarlarına girilir.
+2. **İzinli işlemlere bak.** Her aracın şemasındaki `action` listesi yalnız bu anahtarın yapabildiği işlemleri içerir. Listede olmayan işlemi deneme, `ACTION_NOT_ALLOWED` döner. Örneğin `update` yoksa düzenleme izni yoktur; kullanıcıya bunu söyle.
+3. **İşe göre ilgili referansı oku.**
+
+| İş | Araç | Oku |
+|---|---|---|
+| Haber yazma, düzenleme, arşivleme | `haber` | [references/haber.md](references/haber.md) |
+| Starship anlık güncellemesi | `starship` | [references/starship.md](references/starship.md) |
+| Ansiklopedi maddesi okuma, yazma, düzenleme | `ansiklopedi` | [references/ansiklopedi.md](references/ansiklopedi.md); madde yazarken ayrıca [ansiklopedi-bicim.md](references/ansiklopedi-bicim.md) ve [ansiklopedi-bilgi-kutusu.md](references/ansiklopedi-bilgi-kutusu.md) |
+| Bir hata kodu döndü | hepsi | [references/hata-kodlari.md](references/hata-kodlari.md) |
+| Bağlantı yok, anahtar, kurulum | — | [references/kurulum.md](references/kurulum.md) |
+
+## Temel ilkeler
+
+**Kullanıcının adına, herkesin önünde yazıyorsun.** Her yazma işlemi kullanıcının hesabıyla yapılır. "Onaysız yayın" izni varsa içerik anında yayına çıkar; haber ve Starship güncellemeleri sitenin Discord kanalına da duyurulabilir.
+
+Onay kuralı:
+- İstek bir yazma fiili içeriyorsa ("siteye at", "paylaş", "yayınla", "düzelt", "ekle") o işlem onaylıdır.
+- İçeriği sen yazıyorsan ve kullanıcı metni görmeden yayına çıkacaksa, önce başlığı, özeti ve metnin ana hatlarını gösterip bir kez "yayınlayayım mı?" diye sor. Bu, haber ve yeni ansiklopedi maddesi için geçerlidir.
+- Kullanıcı "sormadan at" dediyse sorma.
+- Kısa Starship notu ya da kullanıcının tam olarak tarif ettiği küçük bir düzeltme için ayrıca sorma.
+
+**Önce oku, sonra yaz.**
+- Yeni haber ya da madde yazmadan önce `list` (haber) veya `search` (ansiklopedi) ile aynı konunun zaten olup olmadığına bak. Çift içerik sitede kötü görünür.
+- Düzenlemeden önce `get` ile güncel hâli al.
+
+**Doğruluk pazarlık konusu değil.** Site ciddiye alınan bir bilim kaynağıdır ve yanlış bilgi istenmez.
+- Her olgusal cümle, gerçekten açıp okuduğun bir kaynağa dayanmalı. Arama sonucu özeti kaynak değildir.
+- Tarih, sayı, isim ve unvanı kaynaktan birebir al.
+- Kaynaklar çelişiyorsa ya da tek ve zayıf bir kaynak varsa bunu metinde açıkça yaz ("kaynaklara göre", "resmî olarak doğrulanmadı").
+- Uydurma alıntı, sayı ya da tarih koyma. Bilmediğini yazma.
+- Yaşayan kişiler hakkında yalnız kaynaklı, kamusal ve tarafsız bilgi yaz.
+- Bir kaynak açılmıyorsa (ödeme duvarı, yüklenmeyen sayfa) ona dayanma. Başka bir kaynak bul ya da kullanıcıya söyle.
+
+**Görseller gerçek olmalı.**
+- Görsel adresini asla uydurma, tahmin etme ya da biçimini değiştirme. Yalnız açtığın sayfada gördüğün doğrudan dosya adresini ver: https; JPEG, PNG, WebP, GIF ya da AVIF; en çok 10 MB.
+- Sayfasında yeniden kullanımın açıkça yasaklandığı görseli kullanma.
+- Ansiklopedide yalnız özgür lisanslı görsel kullan: Wikimedia Commons'ta kamu malı, CC BY ya da CC BY-SA; NASA ve ESA'nın kamu malı görselleri.
+- Görseli site kendisi indirir. İndiremezse işlem yine yapılır ve yanıtta `image: "skipped"` ile `image_error` gelir. Bunu kullanıcıya bildir.
+
+**Dil: sade ve doğal Türkçe.**
+- Kısa, somut cümleler kur. Kesme işareti düz `'` olsun (`NASA'nın`).
+- Yapay zekâ kokan kalıplardan kaçın: "günümüzde önemli bir yere sahiptir", "sonuç olarak", "heyecan verici", "devrim niteliğinde", boş övgü, gereksiz özet cümlesi.
+- Yabancı kurum ve görev adlarını ilk geçişte Türkçe açıklamasıyla ver.
+- Saat Türkçe biçimde yazılır: `02.33`. Saat dilimi `TSİ` (UTC+3) olur. Kaynak UTC veriyorsa TSİ'ye çevir.
+- Tarih "7 Aralık 2026" biçiminde, sayılar "10 milyar", "4.250 kg", "8,4 kW" biçiminde yazılır.
+
+**Sınırları boşa harcama.**
+- Başarılı her yazma işlemi günlük sınıra sayılır: `create`, `update`, `delete`, `restore`, `archive`, `unarchive`, `upload_image`. Gereksiz `update` yapma.
+- Hız sınırı aşılırsa `RATE_LIMITED` döner, `Retry-After` kadar bekle.
+
+**Hataları doğru ele al.**
+- 401 ve 403'te tekrar deneme: anahtar ya da yetki sorunudur. Kullanıcıya hangi iznin eksik olduğunu söyle.
+- 429 ve 503'te bekleyip bir kez daha dene.
+- 409'da durumu yeniden oku. Ansiklopedide `REVISION_CONFLICT` sayfanın arada değiştiği anlamına gelir: `get` ile güncel hâli al, değişikliği yeniden uygula.
+- `NEWS_ID_CONFLICT` ya da bağlantı kopması gibi belirsiz bir durumda tekrar `create` etmeden önce `list` ile haberin oluşup oluşmadığına bak. Yoksa çift haber çıkar.
+
+## Kısa iş akışları
+
+### Haber
+
+1. `list` ile son haberlere bak; konu zaten varsa yeni haber yazma, kullanıcıya söyle.
+2. Kaynakları aç ve oku. Haber en az bir güvenilir kaynağa dayanır, kaynaklar 1–10 adettir.
+3. Metni yaz:
+   - başlık en çok 200 karakter,
+   - özet en çok 300 karakter,
+   - içerik HTML; `<p>`, `<h2>`, `<strong>`, `<em>`, `<a>`, `<blockquote>`, `<ul>`/`<ol>`.
+   - Kaynak listesini içeriğe yazma, `sources` alanına koy.
+4. Kategori seç (16 sabit kategoriden biri). Kapak için `image_url` ver. Uzun ve görsel bir haberse `images` ile içerik görselleri ekle; yer tutucu `<p>{{gorsel:1}}</p>` biçimindedir ve iki görsel arasında en az bir paragraf olmalıdır.
+5. Onay kuralına göre (yukarıda) önizleme göster ya da doğrudan `create` çağır.
+6. Yanıttaki `status` alanına bak. `published` hemen yayında demektir, `draft` editör onayı bekler. Kullanıcıya `url`'yi ve atlanan görselleri bildir.
+
+Ayrıntı, alan sınırları ve örnek çağrı: [references/haber.md](references/haber.md).
+
+### Starship anlık güncellemesi
+
+Kısa, kaynak adresli bir güncellemedir:
+- başlık en çok 120 karakter,
+- görünen metin en çok 400 karakter,
+- `source_url` zorunludur ve içerikte bağlantı olarak geçmelidir.
+
+Aynı kaynak için ikinci güncelleme `DUPLICATE_SOURCE` verir. Yetki yoksa güncelleme onaya (`pending`) düşer; yayınlanınca Discord'a da gider. Ayrıntı: [references/starship.md](references/starship.md).
+
+### Ansiklopedi
+
+1. **Var olanı bul.** `search` ile ara (2–100 karakter); varsa `get` ile oku.
+2. **Kategori kimliklerini al.** `categories` ile alıp 2–3 kategori seç, birini birincil yap.
+3. **Görselleri yükle.** `upload_image` ile önce yükle; dönen `src`, `srcset` ve diğer alanlarla görsel bloğunu kendin yaz.
+4. **Yeni madde için `create` çağır.** `title`, `slug` ve `article_type` zorunludur, ayrıca `content_html`, `infobox_data`, `references`, `meta_description` ve `categories` ver. `status` verilmezse sayfa taslak olur.
+5. **Var olan madde için `update` çağır.** Şunlara dikkat et:
+   - `update` sayfanın içeriğini **tamamen değiştirir**: `content_html`, `infobox_data`, `references`, `meta_description` ve kategoriler verilmezse boşalır.
+   - Bu yüzden önce `get` ile tüm alanları al. Yalnız değişen yeri değiştir; HTML'i yeniden biçimlendirme ya da "düzeltme". Sonra her şeyi geri gönder.
+   - `base_revision_number` (get'teki `revision_number`) ve yayında `edit_summary` zorunludur.
+6. **Biçime uy.** HTML biçimi sitenin diğer maddeleriyle birebir aynı olmalı: kaynak rozetleri, bölüm başlıkları, iç bağlantılar, tablolar, "Dış Bağlantılar". Bkz. [references/ansiklopedi-bicim.md](references/ansiklopedi-bicim.md).
+
+Ayrıntı: [references/ansiklopedi.md](references/ansiklopedi.md).
+
+## İş bitince kullanıcıya rapor
+
+Kısa ve somut yaz:
+- ne yapıldı (oluşturuldu, güncellendi, arşivlendi);
+- son durum (`published`, `draft` ya da `pending`) ve bunun anlamı ("editör onayı bekliyor" gibi);
+- sitedeki adres (`url`);
+- eklenen ve atlanan görseller, atlananın hata kodu ve sebebi;
+- emin olunamayan bilgiler.
+
+Yapmadığın bir şeyi yapılmış gibi yazma. Örneğin yanıtta `image: "skipped"` geldiyse görsel eklenmemiştir.

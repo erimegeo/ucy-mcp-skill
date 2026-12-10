@@ -1,0 +1,11 @@
+{
+  "name": "uzaycaginda",
+  "owner": { "name": "Uzay Çağında Yolculuk" },
+  "plugins": [
+    {
+      "name": "ucy-mcp",
+      "source": "./",
+      "description": "Uzay Çağında Yolculuk (uzaycaginda.org) MCP sunucusunu doğru kullanma rehberi: haber, Starship anlık güncellemesi ve ansiklopedi."
+    }
+  ]
+}
