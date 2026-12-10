@@ -2,7 +2,7 @@
 
 [Uzay Çağında Yolculuk](https://uzaycaginda.org) sitesinin MCP sunucusunu Claude'un rahat ve doğru kullanması için hazırlanmış bir skill. Skill, Claude'a şunları öğretir:
 
-- **Araçlar:** `haber` ile haber yazma ve düzenleme, `starship` ile Starship anlık güncellemesi paylaşma, `ansiklopedi` ile madde arama, okuma, yazma ve düzenleme.
+- **Araçlar:** `haber` ile haber yazma ve düzenleme, `starship` ile Starship anlık güncellemesi paylaşma, `ansiklopedi` ile madde arama, okuma, yazma ve düzenleme; site yöneticisi için salt okunur `rapor` ile sitenin gün özeti.
 - **Kurallar:** izinler, taslak ve yayın farkı, alan sınırları, görsel ekleme ve hata kodları.
 - **Ansiklopedi biçimi:** maddelerin HTML biçimi (kaynak rozetleri, iç bağlantılar, bilgi kutusu, tablolar, görseller), yayındaki maddelerden çıkarılmış olarak.
 - **Yazım ilkeleri:** doğruluk, kaynak gösterme ve Türkçe üslup.

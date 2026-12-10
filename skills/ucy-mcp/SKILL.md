@@ -1,6 +1,6 @@
 ---
 name: ucy-mcp
-description: Uzay Çağında Yolculuk (UCY, uzaycaginda.org) sitesinin MCP sunucusunu doğru kullanma rehberi. Haber yazma ve düzenleme (`haber`), Starship anlık güncellemesi (`starship`), ansiklopedi maddesi arama, okuma, yazma ve düzenleme (`ansiklopedi`); bağlantı kurulumu, izinler, alan sınırları, görsel ekleme, ansiklopedinin HTML biçimi ve hata kodları. Kullanıcı Uzay Çağında, UCY ya da uzaycaginda.org'da haber, Starship paylaşımı veya ansiklopedi maddesiyle ilgili herhangi bir şey istediğinde ya da `haber`, `starship`, `ansiklopedi` adlı MCP araçları (uzaycaginda sunucusu) bağlıyken bu skill'i HER ZAMAN kullan, yalnız okumak için bile. "Siteye haber at", "Starship'e şunu yaz", "ansiklopediye madde ekle", "şu maddeyi düzelt", "UCY MCP'yi bağla" gibi istekler bu skill'in işidir. Use this skill for any task on the Uzay Çağında (UCY) space-science site through its MCP server.
+description: Uzay Çağında Yolculuk (UCY, uzaycaginda.org) sitesinin MCP sunucusunu doğru kullanma rehberi. Haber yazma ve düzenleme (`haber`), Starship anlık güncellemesi (`starship`), ansiklopedi maddesi arama, okuma, yazma ve düzenleme (`ansiklopedi`), site yöneticisi için salt okunur gün raporu (`rapor`); bağlantı kurulumu, izinler, alan sınırları, görsel ekleme, ansiklopedinin HTML biçimi ve hata kodları. Kullanıcı Uzay Çağında, UCY ya da uzaycaginda.org'da haber, Starship paylaşımı veya ansiklopedi maddesiyle ilgili herhangi bir şey istediğinde ya da `haber`, `starship`, `ansiklopedi`, `rapor` adlı MCP araçları (uzaycaginda sunucusu) bağlıyken bu skill'i HER ZAMAN kullan, yalnız okumak için bile. "Siteye haber at", "Starship'e şunu yaz", "ansiklopediye madde ekle", "şu maddeyi düzelt", "sitenin bugünkü özetini çıkar", "UCY MCP'yi bağla" gibi istekler bu skill'in işidir. Use this skill for any task on the Uzay Çağında (UCY) space-science site through its MCP server.
 ---
 
 # Uzay Çağında (UCY) MCP
@@ -8,7 +8,7 @@ description: Uzay Çağında Yolculuk (UCY, uzaycaginda.org) sitesinin MCP sunuc
 Uzay Çağında Yolculuk, Türkçe bir uzay bilimi iletişim platformudur: haberler, makaleler, ortak yazılan bir ansiklopedi, Starship anlık akışı ve topluluk. MCP sunucusu, kullanıcının **kendi hesabıyla ve kendi izinleri dahilinde** bu içeriklerin bir kısmını bir yapay zekâ ajanına açar.
 
 - Sunucu: `https://uzaycaginda.org/api/mcp` (Streamable HTTP, `Authorization: Bearer ucyat_…`)
-- Araçlar: `starship`, `haber`, `ansiklopedi`. İstemciye göre adları `mcp__uzaycaginda__haber` gibi görünebilir. Her araç tek bir `action` alanıyla çalışır.
+- Araçlar: `starship`, `haber`, `ansiklopedi`; site yöneticisinde ayrıca salt okunur `rapor`. İstemciye göre adları `mcp__uzaycaginda__haber` gibi görünebilir. Her araç tek bir `action` alanıyla çalışır.
 - Herkese açık güncel belgeler: `https://uzaycaginda.org/dokumanlar/<slug>.md`. MCP için `mcp-baslangic`, `haber-mcp`, `ansiklopedi-mcp`, `starship-anlik`. Her seferinde okuman gerekmez. Bir hata bu skill'le açıklanamıyorsa ya da bir kural tutmuyorsa belgeye bak; belge bu skill'den yenidir.
 
 ## Başlamadan önce
@@ -22,6 +22,7 @@ Uzay Çağında Yolculuk, Türkçe bir uzay bilimi iletişim platformudur: haber
 | Haber yazma, düzenleme, arşivleme | `haber` | [references/haber.md](references/haber.md) |
 | Starship anlık güncellemesi | `starship` | [references/starship.md](references/starship.md) |
 | Ansiklopedi maddesi okuma, yazma, düzenleme | `ansiklopedi` | [references/ansiklopedi.md](references/ansiklopedi.md); madde yazarken ayrıca [ansiklopedi-bicim.md](references/ansiklopedi-bicim.md) ve [ansiklopedi-bilgi-kutusu.md](references/ansiklopedi-bilgi-kutusu.md) |
+| Sitenin gün özeti (yalnız yönetici, salt okunur) | `rapor` | [references/rapor.md](references/rapor.md) |
 | Bir hata kodu döndü | hepsi | [references/hata-kodlari.md](references/hata-kodlari.md) |
 | Bağlantı yok, anahtar, kurulum | — | [references/kurulum.md](references/kurulum.md) |
 
@@ -109,6 +110,10 @@ Aynı kaynak için ikinci güncelleme `DUPLICATE_SOURCE` verir. Yetki yoksa gün
 6. **Biçime uy.** HTML biçimi sitenin diğer maddeleriyle birebir aynı olmalı: kaynak rozetleri, bölüm başlıkları, iç bağlantılar, tablolar, "Dış Bağlantılar". Bkz. [references/ansiklopedi-bicim.md](references/ansiklopedi-bicim.md).
 
 Ayrıntı: [references/ansiklopedi.md](references/ansiklopedi.md).
+
+### Site raporu
+
+Yalnız site yöneticisinin anahtarında bulunur ve hiçbir şey yazmaz. Akşam özeti için `summary` çağır (`date` verilmezse bugün, İstanbul saati). Bekleyen kuyruklar raporun üretildiği anı gösterir. Rapor kullanıcı adları ve güvenlik özetleri içerir; herkese açık bir yere yazma. Ayrıntı: [references/rapor.md](references/rapor.md).
 
 ## İş bitince kullanıcıya rapor
 
