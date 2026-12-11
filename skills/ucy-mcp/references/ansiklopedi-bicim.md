@@ -4,7 +4,7 @@ Bu kılavuz, sitede yayında olan maddelerin `content_html`'inden çıkarıldı;
 
 Genel:
 - HTML tek satırdır: etiketler arasında satır sonu ya da girinti yok.
-- Kullanılan etiketler: `p strong em h1 h2 hr a span ul li div table caption colgroup col tbody tr th td img`; gerektiğinde `sub sup` (§12) ve uzun alıntı için `figure blockquote figcaption` (§14). `h3`, `br` ve satır içi `style` kullanılmaz. Editördeki bilgi kutucuğu (`div[data-callout]`) ve katlanır bölüm (`details`) ansiklopedi maddesinde kullanılmaz: katlanan içerik okurdan ve aramadan saklanır.
+- Kullanılan etiketler: `p strong em h1 h2 hr a span ul li div table caption colgroup col tbody tr th td img`; gerektiğinde `sub sup` (§12), veri grafiği için `div[data-type="chart"]` (§13) ve uzun alıntı için `figure blockquote figcaption` (§14). `h3`, `br` ve satır içi `style` kullanılmaz. Editördeki bilgi kutucuğu (`div[data-callout]`) ve katlanır bölüm (`details`) ansiklopedi maddesinde kullanılmaz: katlanan içerik okurdan ve aramadan saklanır.
 - Metin Türkçe; kesme işareti düz `'` (`Roketsan'ın`). Metin içinde `&` → `&amp;`, `<` → `&lt;`; `"` metinde düz kalır. Nitelik (attribute) değerlerinde `"` → `&quot;`, `&` → `&amp;`.
 
 ## 1. Giriş (lead) paragrafları
@@ -242,13 +242,42 @@ Bu bölümdeki örnekler editörün ürettiği biçimdir; yayındaki maddelerde 
 - Matematikle karışık ifadede (denge sabiti gibi) `\ce{}` formülün içinde kullanılır: `K = \frac{[\ce{H+}][\ce{A-}]}{[\ce{HA}]}`.
 
 ## 13. Grafik ve diyagram
-Konuyu bir veri görseli en iyi anlatıyorsa (bir yıldızın spektrumu, ışık eğrisi, yörünge şeması, roketlerin boy karşılaştırması, Hertzsprung–Russell diyagramı) maddeye grafik koy. Vikipedi'de olduğu gibi grafik görsel olarak eklenir:
+Konuyu bir veri görseli en iyi anlatıyorsa (bir yıldızın tayfı, ışık eğrisi, yıllara göre fırlatma sayısı, gezegenlerin uzaklık–dönem ilişkisi) maddeye grafik koy. İki yol var:
+- **Veri grafiği (`data-type="chart"`):** sayısal veri bir kaynakta tablo hâlinde duruyorsa. Görsel üretmezsin; veriyi HTML'e yazarsın, site grafiği kendisi çizer ve altına veri tablosu koyar.
+- **Görsel:** yörünge şeması, roket boy karşılaştırması, Hertzsprung–Russell diyagramı gibi çizim isteyen ya da çok veri taşıyan grafikler için Commons'tan görsel (aşağıda).
+
+**Veri grafiği.** Blok düzeyinde boş bir öğedir (`<p>` içine konmaz). Grafik verisi JSON olarak `data-chart` niteliğinde durur:
+```html
+<div data-type="chart" data-chart="{…JSON…}"></div>
+```
+JSON alanları:
+- `type`: `"line"` (çizgi; noktalar x'e göre sıralanır), `"scatter"` (serpme, nokta) ya da `"bar"` (çubuk).
+- `title`: başlık, en çok 160 karakter. `caption`: grafiğin altındaki kısa not, en çok 500 karakter; yoksa `""`.
+- `x`, `y`: `{"label": "Dalga boyu", "unit": "nm", "scale": "linear"}`. `unit` yoksa `""`. `scale` `"linear"` ya da `"log"`; log yalnız çizgi ve serpmede, log eksende her değer sıfırdan büyük olmalı. Çubukta ölçek hep doğrusaldır.
+- `series`: `[{"name": "…", "points": [[x, y], …]}]`. x ve y JSON sayısıdır, tırnaksız (`"5"` kabul edilmez). Ondalık nokta: `0.241`. Çubukta x, kategori adı olabilir (`["Falcon 9", 12]`). Tek seride `name` boş kalabilir; birden çok seride her seriye ad ver, lejantta görünür.
+- `source`: `{"name": "…", "url": "https://…"}`. Bağlantı yalnız `https://`. Verinin alındığı kaynak buraya yazılır ve grafiğin altında görünür.
+
+Sınırlar: çizgi ve çubukta en çok 6 seri, serpmede 3; seri başına en çok 500, toplam en çok 1000 nokta; çubukta en çok 40 kategori; `data-chart` değeri en çok 64.000 karakter. Sınırı aşan ya da bozuk veri sitede "Grafik gösterilemiyor" notu olarak görünür.
+
+Nitelik kuralı geçerlidir: JSON'daki her `"` → `&quot;`; metinde `&`, `<`, `>` varsa `&amp;`, `&lt;`, `&gt;`. Kesme işareti düz `'` kalır. Tek satır, nitelik sırası `data-type` sonra `data-chart`. Örnek (iki eksen logaritmik serpme):
+
+```html
+<div data-type="chart" data-chart="{&quot;type&quot;:&quot;scatter&quot;,&quot;title&quot;:&quot;Gezegenlerin yörünge dönemi ve Güneş'e uzaklığı&quot;,&quot;caption&quot;:&quot;İki eksen de logaritmik; noktaların düz bir çizgiye dizilmesi Kepler'in üçüncü yasasını gösterir.&quot;,&quot;x&quot;:{&quot;label&quot;:&quot;Yarı büyük eksen&quot;,&quot;unit&quot;:&quot;AB&quot;,&quot;scale&quot;:&quot;log&quot;},&quot;y&quot;:{&quot;label&quot;:&quot;Yörünge dönemi&quot;,&quot;unit&quot;:&quot;yıl&quot;,&quot;scale&quot;:&quot;log&quot;},&quot;series&quot;:[{&quot;name&quot;:&quot;Gezegenler&quot;,&quot;points&quot;:[[0.387,0.241],[0.723,0.615],[1,1],[1.524,1.881],[5.203,11.862],[9.537,29.457]]}],&quot;source&quot;:{&quot;name&quot;:&quot;NASA Planetary Fact Sheet&quot;,&quot;url&quot;:&quot;https://nssdc.gsfc.nasa.gov/planetary/factsheet/&quot;}}"></div>
+```
+
+Kurallar:
+- Veriyi uydurma, tahminle tamamlama, eğriden göz kararı okuma. Her değer `source`'taki kaynakta yazılı olmalı; kaynak verinin birimini ve tarihini doğrula.
+- Kaynaktaki kadar hassasiyet: kaynak 3 basamak veriyorsa 3 basamak yaz. Çok noktalı veride (tayf) gerekirse kaynağın kendi örneklemesini kullan; seyreltme yapacaksan `caption`'da söyle.
+- Eksen adı Türkçe ve birimli olsun. Birim, eksen adında değil `unit`'te durur.
+- Grafiğin gösterdiği ana sonuç metinde de kaynaklı olarak yazılır; metin grafiğe dayanmaz.
+- Bozuk grafik kaydı engellemez, yalnız sitede not olarak görünür. Yazmadan önce JSON'un geçerli olduğunu, sayıların tırnaksız olduğunu ve sınırları aşmadığını kontrol et; yazdıktan sonra sayfayı okuyup grafiğin çizildiğine bak.
+
+**Görsel grafik.** Vikipedi'de olduğu gibi:
 - Wikimedia Commons'ta özgür lisanslı grafiği bul; çoğu SVG'dir. SVG yüklenemez: PNG küçük resmini en az 1280 px genişlikte kullan (`…/thumb/…/x.svg/1600px-x.svg.png`), yoksa eksen yazıları okunmaz.
 - §8'deki görsel bloğuyla ekle. Okunabilsin diye `data-image-size="large"` + `data-image-position="center"` ya da `medium` kullan; `small` kullanma.
 - `alt`: grafiğin ne gösterdiği, kısaca (ör. "Güneş ışınımının dalga boyuna göre şiddeti"). `data-source-description`: eksenler ve birimleri, verinin kaynağı ve tarihi. `data-source-name`: hazırlayan · lisans.
-- Dergi makalelerindeki şekiller çoğu zaman özgür lisanslı değildir; lisansı dosya sayfasında doğrula. Verisi doğrulanamayan grafik kullanma. Kendin grafik üretme, veri uydurma.
-- Grafiğin gösterdiği ana sonuç metinde de kaynaklı olarak yazılır; metin grafiğe dayanmaz.
-- Uygun özgür grafik yoksa veriyi tabloyla ver (§7) ya da grafiksiz yaz.
+- Dergi makalelerindeki şekiller çoğu zaman özgür lisanslı değildir; lisansı dosya sayfasında doğrula. Verisi doğrulanamayan grafik kullanma.
+- Uygun özgür grafik yoksa ve veri kaynakta tablo hâlinde duruyorsa veri grafiği kullan; o da yoksa veriyi tabloyla ver (§7) ya da grafiksiz yaz.
 
 ## 14. Alıntı
 Seyrek kullan: bir kişinin bilinen sözü ya da bir belgenin kilit cümlesi. Kısa alıntı tırnak içinde cümlede kalır. Uzun alıntı blok düzeyinde, kaynak rozeti alıntı metninin sonunda:
