@@ -222,3 +222,37 @@ Seyrek kullan: bir kişinin bilinen sözü ya da bir belgenin kilit cümlesi. K�
 ```html
 <figure class="attributed-quote"><blockquote><p>Alıntı metni.<span data-reference="true" data-ref-number="5" data-ref-title="…" class="reference-badge">[5]</span></p></blockquote><figcaption>Kişi, bağlam (yıl)</figcaption></figure>
 ```
+
+## 15. Listeler
+Vikipedi'deki gibi madde esas olarak düzyazıdır; liste yalnız bilgi gerçekten liste yapısındaysa kullanılır. Yayındaki maddelerin 19'unda madde imli (`ul`), 3'ünde numaralı (`ol`) liste var; iç içe liste yok.
+
+**Ne zaman liste:**
+- Aynı türden, kısa ve paralel öğeler: bir aracın ana bileşenleri, bir kurumun birimleri ya da hizmetleri, bir anlaşmanın ilkeleri.
+- Önceki paragrafın ayrıntısı olan öğeler: paragraf konuyu anlatır, liste ayrıntıyı sıralar.
+- Sıranın anlamı varsa numaralı liste (`ol`): adımlar, aşamalar, resmî belgedeki sırasıyla hedefler. Sıra önemli değilse madde imli liste (`ul`).
+
+**Ne zaman liste değil:**
+- Neden-sonuç, karşılaştırma ya da açıklama isteyen bilgi düzyazıdır. Bir paragrafı maddelere bölme.
+- Öğe başına ikiden fazla bilgi varsa (yıl, araç, yörünge, durum) tablo kullan (§7). Uzun kronoloji zaman çizelgesi tablosudur.
+- "Diğer", "Çeşitli", "Popüler kültürde" gibi derleme listesi yazma. Bir öğe ancak düzyazıda yer alacak kadar önemliyse listeye girer.
+- Tek öğeli liste yazma.
+
+**Biçim:**
+- `<ul><li><p>…</p></li>…</ul>` ya da `<ol><li><p>…</p></li>…</ol>`. Her öğe kendi `<p>`'sindedir. Liste blok düzeyindedir, `<p>` içine konmaz.
+- Listeden önce onu tanıtan bir cümle gelir; çoğu zaman iki noktayla biter ("…başlıca ekipmanlar şunlardır:").
+- Öğeler aynı biçimdedir: ya hepsi cümle parçasıdır (küçük harfle başlar, sonunda nokta yok) ya hepsi tam cümledir (büyük harf, nokta). Özel adlar her zaman büyük harfle yazılır.
+- Terim ve açıklama: `<strong>Terim</strong>: açıklama`. Vikipedi'deki tanım listesinin karşılığı budur.
+- Kaynak rozeti, desteklediği öğenin sonuna (`</p>`'den önce) gelir. Bütün liste tek kaynaktansa rozet tanıtan cümlenin sonunda olabilir.
+- En çok bir düzey iç içe liste: alt liste, üst öğenin `<p>`'sinden sonra aynı `<li>` içinde durur: `<li><p>…</p><ul><li><p>…</p></li></ul></li>`. Liste türlerini gereksiz yere karıştırma.
+
+Yayından örnekler (kısaltıldı):
+
+```html
+<p>…başlıca ekipmanlar şunlardır:<span data-reference="true" data-ref-number="1" data-ref-title="Türkiye'nin İlk Ay Uzay Aracı'nın Entegrasyon Faaliyetleri Tamamlandı" class="reference-badge">[1]</span></p><ul><li><p>uzay aracı yönetim ekipmanı ve faydalı yük arayüz ekipmanı</p></li><li><p>kimyasal itki arayüz ekipmanı ve sıcaklık izleme arayüz ekipmanı</p></li><li><p>güç düzenleme ve dağıtım ünitesi</p></li>…</ul>
+```
+```html
+<ul><li><p><strong>Veri Paylaşım Hizmet Platformu</strong>: üye ülkeler arasında uydu verilerinin paylaşılması</p></li><li><p><strong>Asya-Pasifik Uzay Bilimi Gözlemevi</strong>: üye ülkelerde kurulan teleskoplarla uydu, uzay enkazı ve Dünya'ya yakın cisimlerin izlenmesi</p></li>…</ul>
+```
+```html
+<ol><li><p><strong>Barışçıl amaçlar</strong>: iş birliği kapsamındaki faaliyetler yalnızca barışçıl amaçlarla yürütülür.</p></li><li><p><strong>Şeffaflık</strong>: imzacılar uzay politikaları ve planladıkları faaliyetler hakkında bilgi paylaşır.</p></li>…</ol>
+```

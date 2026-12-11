@@ -188,6 +188,7 @@ Bir maddeyi doğrularken:
   - Güvenilir bilgi azsa kısa ama doğru yaz: en az giriş, 2 bölüm ve kaynaklar.
 - **Uzayla dolaylı ilgili konu** (bir üniversite, banka, bakanlık gibi): Önce konunun kendisini doğru anlat, sonra uzayla ilgisini kaynaklı ayrı bir bölümde ver.
 - **Eskiyebilecek bilgi:** Görevdeki kişi, güncel sayı ya da planlanan tarih gibi bilgileri zaman damgası span'ıyla işaretle (bkz. [ansiklopedi-bicim.md](ansiklopedi-bicim.md) §6).
+- **Liste:** Düzyazı esastır. Liste yalnız kısa ve paralel öğeler için kullanılır; öğe başına çok bilgi varsa tablo (bkz. [ansiklopedi-bicim.md](ansiklopedi-bicim.md) §15).
 - **Formül ve grafik:** Konu bir yasa, denklem ya da tepkimeyse formülü doğru LaTeX ile yaz (§12). Konuyu bir veri görseli en iyi anlatıyorsa (spektrum, ışık eğrisi, yörünge şeması) özgür lisanslı bir grafikle destekle (§13). İkisini de süs için ekleme.
 
 ## Sık durumlar
