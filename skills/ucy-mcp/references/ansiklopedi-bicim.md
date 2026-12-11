@@ -110,8 +110,35 @@ Biçim örnekleri (yayında henüz yok; kimlikleri her seferinde yeniden üret):
 Biçim: `<div class="tableWrapper"><table><colgroup>` + sütun başına bir `<col></col>` + `</colgroup><tbody>`; ilk satır başlık hücreleri `<th colspan="1" rowspan="1"><p>…</p></th>`, diğerleri `<td colspan="1" rowspan="1"><p>…</p></td>`; `</tbody></table></div>`. `thead` YOK. Hücre içinde kaynak rozeti/bağlantı olabilir. Önünde/arkasında `<p>`, `<h2>` ya da başka blok.
 Zaman çizelgesi tablosu: iki sütun "Yıl | Gelişme", kısa cümlecikler, noktasız; genellikle maddenin son bölümünün sonunda (Dış Bağlantılar'dan önce).
 
+**Ne zaman tablo:** Vikipedi'deki gibi tablo, satırı ve sütunu anlamlı veri içindir. Öğe başına iki ya da daha çok bilgi (tarih, araç, sonuç), karşılaştırma, teknik özellik, bütçe ve pay, görev ya da fırlatma kaydı, zaman çizelgesi tabloyla verilir. Tek bilgili öğeler listedir (§15); açıklama ve neden-sonuç düzyazıdır. Tabloyu düzen için kullanma: görselleri yan yana dizmek ya da bağlantı ızgarası kurmak için tablo yapılmaz. Yayındaki maddelerin 116'sında toplam 198 tablo var, ortalaması 10 satır.
+
+**Sık türler:**
+- Teknik özellikler: "Özellik | Değer".
+- Kayıt ve karşılaştırma: her satır bir öğe (görev, araç, ülke, tesis), sütunlar onun bilgileri; gerekirse sonda kısa bir "Not" sütunu.
+- Sayısal: bütçe, pay, katkı, fırlatma sayısı.
+- Zaman çizelgesi: "Yıl | Gelişme" (yukarıda).
+
+**Kurallar:**
+- Tablonun ne gösterdiğini önündeki cümle ya da alt başlık söyler. Sitede tablo başlığı (`<caption>`) yoktur; yazma, editör onu siler. Kısaltma ya da işaret kullanıyorsan önündeki cümlede açıkla.
+- Başlık hücreleri kısadır, ilk harfi büyüktür, sonunda nokta olmaz. Birim başlıkta durur, hücrede tekrarlanmaz: "Katkı (milyon avro)", "Kütle (kg)".
+- Sayılar Türkçe biçimde ve sütun boyunca aynı hassasiyetle yazılır: `2.438,5`, `%29,5`. Tarihler metindeki gibidir: "2 Mart 2019".
+- Boş hücre bırakma: bilgi yoksa ya da o satıra uymuyorsa `—` yaz.
+- Kaynak rozeti, desteklediği hücrede `</p>`'den önce gelir. Satırın tamamı tek kaynaktansa rozet satırın son hücresinde, tablonun tamamı tek kaynaktansa önündeki cümlede olabilir.
+- Satırlar anlamlı bir sırayla yazılır (tarih, büyüklük, alfabe). Sitede okur tabloyu sıralayamaz.
+- Her satırı bir ad tanımlıyorsa (özellik adı, ülke) ilk sütun da başlık hücresi olabilir (editörde "Başlık sütunu"): `<tr><th colspan="1" rowspan="1"><p>Fırlatma kütlesi</p></th><td colspan="1" rowspan="1"><p>…</p></td></tr>`. Zorunlu değil; yayındaki tablolar yalnız ilk satırı başlık yapıyor.
+- Hücre birleştirmeden (`colspan`/`rowspan` 1'den büyük) kaçın: okumayı ve ekran okuyucuyu zorlaştırır. Yayındaki hiçbir tabloda yok.
+- Tablo içinde tablo, boş ayraç satırı, renk ya da tablonun ortasında ikinci başlık satırı kullanma. Farklı başlık gerekiyorsa iki tablo yap.
+- 30 satırı aşan tabloyu döneme ya da türe göre bölmeyi düşün; her parça kendi alt başlığıyla gelir. 6–7'den çok sütun dar ekranda yana kayar.
+
 ```html
 <div class="tableWrapper"><table><colgroup><col></col><col></col></colgroup><tbody><tr><th colspan="1" rowspan="1"><p>Yıl</p></th><th colspan="1" rowspan="1"><p>Gelişme</p></th></tr><tr><td colspan="1" rowspan="1"><p>1988</p></td><td colspan="1" rowspan="1"><p>Şirketin kuruluşu</p></td></tr><tr><td colspan="1" rowspan="1"><p>2012</p></td><td colspan="1" rowspan="1"><p>Uzaya bağımsız erişim görevinin Roketsan'a verilmesi</p></td></tr>…<tr><td colspan="1" rowspan="1"><p>2026</p></td><td colspan="1" rowspan="1"><p>HÜRSAT-2 fırlatma anlaşması</p></td></tr></tbody></table></div>
+```
+Yayından örnekler: hücrede kaynak rozeti ve boş hücre yerine `—` (`crew-dragon`); birim başlıkta, Türkçe sayı biçimi (`esa`):
+```html
+<div class="tableWrapper"><table><colgroup><col></col><col></col><col></col><col></col></colgroup><tbody><tr><th colspan="1" rowspan="1"><p>Görev</p></th><th colspan="1" rowspan="1"><p>Kapsül</p></th><th colspan="1" rowspan="1"><p>Fırlatma</p></th><th colspan="1" rowspan="1"><p>Not</p></th></tr><tr><td colspan="1" rowspan="1"><p>Demo-1</p></td><td colspan="1" rowspan="1"><p>—</p></td><td colspan="1" rowspan="1"><p>2 Mart 2019</p></td><td colspan="1" rowspan="1"><p>İnsansız; istasyona otonom kenetlenme<span data-reference="true" data-ref-number="10" data-ref-title="SpaceX Crew Dragon Splashdown Marks Success of First NASA Commercial Crew Flight Test" class="reference-badge">[10]</span></p></td></tr>…</tbody></table></div>
+```
+```html
+<div class="tableWrapper"><table><colgroup><col></col><col></col><col></col></colgroup><tbody><tr><th colspan="1" rowspan="1"><p>Alan</p></th><th colspan="1" rowspan="1"><p>2026 bütçesi (milyon avro)</p></th><th colspan="1" rowspan="1"><p>Pay</p></th></tr><tr><td colspan="1" rowspan="1"><p>Dünya gözlemi</p></td><td colspan="1" rowspan="1"><p>2.438,5</p></td><td colspan="1" rowspan="1"><p>%29,5</p></td></tr><tr><td colspan="1" rowspan="1"><p>Navigasyon</p></td><td colspan="1" rowspan="1"><p>1.207,2</p></td><td colspan="1" rowspan="1"><p>%14,6</p></td></tr>…</tbody></table></div>
 ```
 ```html
 <div class="tableWrapper"><table><colgroup><col></col><col></col><col></col><col></col></colgroup><tbody><tr><th colspan="1" rowspan="1"><p>Araç</p></th><th colspan="1" rowspan="1"><p>Faydalı yük</p></th><th colspan="1" rowspan="1"><p>Yörünge</p></th><th colspan="1" rowspan="1"><p>Durum</p></th></tr><tr><td colspan="1" rowspan="1"><p>ŞİMŞEK-1</p></td><td colspan="1" rowspan="1"><p>400 kg</p></td><td colspan="1" rowspan="1"><p>Yaklaşık 500 km</p></td><td colspan="1" rowspan="1"><p>Geliştirme; ilk fırlatma 2027 sonu hedefleniyor</p></td></tr>…</tbody></table></div>
