@@ -55,6 +55,8 @@ Araç hataları `HTTP <durum> <KOD>: <ileti>` biçiminde gelir. Güncel liste: h
 | `PAGE_ID_REQUIRED` (400) | Ansiklopedi `archive` / `unarchive`: `page_id` gerekli |
 | `BASE_REVISION_REQUIRED` (400) | Ansiklopedi `update`: `base_revision_number` gerekli |
 | `QUERY_INVALID` (400) | Ansiklopedi `search`: `query` 2–100 karakter |
+| `ROLE_REQUIRED` (403) | Ansiklopedi `check_record`: sitede admin ya da editör rolü gerekir |
+| `REVISION_AHEAD` (409) | Ansiklopedi `check_record`: `revision_number` sayfanın güncel sürümünden büyük |
 | `DATE_INVALID` (400) | Rapor `date`: `YYYY-AA-GG`, bugün ya da son 365 gün içinde |
 | `TITLE_REQUIRED`, `TITLE_TOO_LONG` (400) | Başlık boş ya da uzun (Starship 120, haber 200) |
 | `EXCERPT_REQUIRED`, `EXCERPT_TOO_LONG` (400) | Haber özeti boş ya da 300 karakterden uzun |

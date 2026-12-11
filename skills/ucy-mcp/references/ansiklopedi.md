@@ -11,9 +11,12 @@ UCY ansiklopedisi ortak yazılan, kaynaklı ve Türkçe bir uzay ansiklopedisidi
 | Oku | `search` | Başlıkta arar: yayındaki sayfalar ve görebildiğin taslaklar. `query` (2–100 karakter), `limit` (1–50, varsayılan 20). Döner: `id`, `title`, `slug`, `status`, `updated_at`. |
 | Oku | `get` | Sayfanın güncel hâli. Alan: `id` ya da `slug`. |
 | Oku | `categories` | Etkin sistem kategorileri: `id`, `name`, `slug`, `path`, `parent_id`, `depth_level`, `article_count`. |
+| Oku | `wanted` | Sitedeki içeriklerin bağlantı verdiği ama henüz yazılmamış maddeler, en çok bağlantı alan önce. `limit` (1–50, varsayılan 20). Döner: `slug`, `link_count`, `linked_from`, `link_texts`. |
+| Oku | `check_queue` | Doğrulanacak yayındaki maddeler sırayla. `limit` (1–20, varsayılan 5). Döner: `page_id`, `slug`, `title`, `revision_number`, `last_checked_at`, `reason`. |
 | Yaz | `create` | Yeni sayfa. |
 | Yaz | `upload_image` | Görseli verilen adresten site indirir ve ansiklopedi görseli olarak yükler. |
 | Düzenle | `update` | Var olan sayfayı yeni revizyonla değiştirir. |
+| Düzenle | `check_record` | Doğrulama sonucunu kaydeder, içeriğe dokunmaz. Sitede admin ya da editör rolü gerekir. Günlük yazma sınırına sayılmaz. |
 | Sil | `archive` | Sayfayı arşive alır (geri alınabilir). Alan: `page_id`. Sitede admin ya da editör rolü de gerekir. |
 | Sil | `unarchive` | Arşivdeki sayfayı yeniden yayına alır. "Onaysız yayın" izni ve sitede admin ya da editör rolü gerekir. Alan: `page_id`. |
 
@@ -155,6 +158,23 @@ Kaynak seçimi:
 - Vikipedi'yi kaynak bulmak için kullan ama kaynak olarak gösterme.
 - Her kaynak gerçek, ilgili ve tekrarsız olsun; sayı amaç değildir.
 
+## Yazılacak maddeler: `wanted`
+
+`wanted` sitedeki yayında haber, makale ve maddelerin bağlantı verdiği ama henüz var olmayan sayfaları verir. Yeni maddeyi tam bu `slug` ile oluştur: var olan bağlantılar kendiliğinden ona gider. `link_texts` konunun sitede nasıl anıldığını, `linked_from` hangi bağlamda geçtiğini gösterir; başlığı ve kapsamı buna göre seç. Önce `search` ile aynı konunun başka adla yazılmadığını kontrol et.
+
+## Doğrulama: `check_queue` ve `check_record`
+
+`check_queue` önce hiç doğrulanmamış maddeleri (çok okunan önce), sonra son doğrulamadan sonra değişenleri, sonra en eski doğrulananları verir; liste bitince kendiliğinden başa döner. `reason`: `never`, `changed` ya da `oldest`.
+
+Bir maddeyi doğrularken:
+
+1. `get` ile oku. Her olgusal cümleyi (tarih, sayı, ad, unvan, sıralama, "ilk" iddiası) rozetindeki kaynağı açarak karşılaştır; rozetsiz iddiayı bağımsız güvenilir kaynakta ara.
+2. **Yalnız kanıtlanabilen hatayı düzelt.** Güvenilir bir kaynak açıkça farklı diyorsa en küçük değişiklikle düzelt (bir sayı, bir tarih, bir cümle). Üslup, biçim, sıralama ya da "daha iyi anlatım" değişikliği yapma; HTML'in geri kalanına dokunma.
+3. Düzeltmeyi `update` ile yap (bkz. tam değiştirme kuralı). `edit_summary`'de neyi neden değiştirdiğini ve kaynağın adresini yaz; gerekiyorsa rozeti de doğru kaynağa çevir.
+4. Emin olamadığını düzeltme: kaynaklar çelişiyorsa, kaynak bulunamıyorsa ya da yorum gerekiyorsa `flagged` olarak işaretle ve `flags`'e kısa not yaz (iddia, neden şüpheli, baktığın kaynak).
+5. Yaşayan kişiler hakkında ekstra dikkatli ol: olumsuz ya da özel bilgiyi yalnız çok güvenilir kaynakla tut, kaynaksızsa düzeltme değil `flagged`.
+6. `check_record` çağır: `page_id`, `revision_number`, `outcome` (`ok` sorun yok, `fixed` düzeltildi, `flagged` insana bırakıldı; hem düzeltip hem şüpheli bırakırsan `flagged`), kısa `summary` (en çok 1000 karakter), `flags` (en çok 20 not, her biri en çok 500 karakter). Düzelttiysen `update`'in döndürdüğü yeni `revision_number`'ı ver; yoksa madde bir sonraki turda "değişmiş" sayılıp yeniden doğrulanır.
+
 ## Madde yazma kalitesi
 
 - **Tarafsızlık:** Ansiklopedik, tarafsız ve akıcı bir Türkçe kullan.
@@ -175,3 +195,5 @@ Kaynak seçimi:
 - **`BASE_REVISION_REQUIRED`:** `update`'te `base_revision_number` verilmemiş.
 - **`create` yayın yerine taslak oluşturdu:** `status` verilmedi. Yayın için `status: "publish"` ver; bunun için onaysız yayın izni gerekir.
 - **Araç listede yok:** Anahtarda ansiklopedi izni yok.
+- **`check_record` `ROLE_REQUIRED`:** Doğrulama kaydı yalnız sitede admin ya da editör rolüyle yazılır.
+- **`check_record` `REVISION_AHEAD`:** `revision_number` sayfanın güncel sürümünden büyük; `get` ile güncel değeri al.

@@ -1,6 +1,6 @@
 ---
 name: ucy-mcp
-description: Uzay Çağında Yolculuk (UCY, uzaycaginda.org) sitesinin MCP sunucusunu doğru kullanma rehberi. Haber yazma ve düzenleme (`haber`), Starship anlık güncellemesi (`starship`), ansiklopedi maddesi arama, okuma, yazma ve düzenleme (`ansiklopedi`), site yöneticisi için salt okunur gün raporu (`rapor`); bağlantı kurulumu, izinler, alan sınırları, görsel ekleme, ansiklopedinin HTML biçimi ve hata kodları. Kullanıcı Uzay Çağında, UCY ya da uzaycaginda.org'da haber, Starship paylaşımı veya ansiklopedi maddesiyle ilgili herhangi bir şey istediğinde ya da `haber`, `starship`, `ansiklopedi`, `rapor` adlı MCP araçları (uzaycaginda sunucusu) bağlıyken bu skill'i HER ZAMAN kullan, yalnız okumak için bile. "Siteye haber at", "Starship'e şunu yaz", "ansiklopediye madde ekle", "şu maddeyi düzelt", "sitenin bugünkü özetini çıkar", "UCY MCP'yi bağla" gibi istekler bu skill'in işidir. Use this skill for any task on the Uzay Çağında (UCY) space-science site through its MCP server.
+description: Uzay Çağında Yolculuk (UCY, uzaycaginda.org) sitesinin MCP sunucusunu doğru kullanma rehberi. Haber yazma ve düzenleme (`haber`), Starship anlık güncellemesi (`starship`), ansiklopedi maddesi arama, okuma, yazma, düzenleme ve doğrulama (`ansiklopedi`), site yöneticisi için salt okunur gün raporu (`rapor`); bağlantı kurulumu, izinler, alan sınırları, görsel ekleme, ansiklopedinin HTML biçimi ve hata kodları. Kullanıcı Uzay Çağında, UCY ya da uzaycaginda.org'da haber, Starship paylaşımı veya ansiklopedi maddesiyle ilgili herhangi bir şey istediğinde ya da `haber`, `starship`, `ansiklopedi`, `rapor` adlı MCP araçları (uzaycaginda sunucusu) bağlıyken bu skill'i HER ZAMAN kullan, yalnız okumak için bile. "Siteye haber at", "Starship'e şunu yaz", "ansiklopediye madde ekle", "şu maddeyi düzelt", "sitenin bugünkü özetini çıkar", "UCY MCP'yi bağla" gibi istekler bu skill'in işidir. Use this skill for any task on the Uzay Çağında (UCY) space-science site through its MCP server.
 ---
 
 # Uzay Çağında (UCY) MCP
@@ -108,6 +108,7 @@ Aynı kaynak için ikinci güncelleme `DUPLICATE_SOURCE` verir. Yetki yoksa gün
    - Bu yüzden önce `get` ile tüm alanları al. Yalnız değişen yeri değiştir; HTML'i yeniden biçimlendirme ya da "düzeltme". Sonra her şeyi geri gönder.
    - `base_revision_number` (get'teki `revision_number`) ve yayında `edit_summary` zorunludur.
 6. **Biçime uy.** HTML biçimi sitenin diğer maddeleriyle birebir aynı olmalı: kaynak rozetleri, bölüm başlıkları, iç bağlantılar, tablolar, "Dış Bağlantılar". Bkz. [references/ansiklopedi-bicim.md](references/ansiklopedi-bicim.md).
+7. **Ne yazılacak, ne doğrulanacak?** `wanted` sitede bağlantı verilen ama yazılmamış maddeleri, `check_queue` doğrulanacak maddeleri sırayla verir. Doğrulamada yalnız kaynakla kanıtlanan hatayı en küçük değişiklikle düzelt, emin olamadığını işaretle ve sonucu `check_record` ile kaydet.
 
 Ayrıntı: [references/ansiklopedi.md](references/ansiklopedi.md).
 

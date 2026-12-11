@@ -73,7 +73,7 @@ Yönetici her kişiye içerik türü başına işlem izinleri verir. Bir araç, 
 | Tür (araç) | Oku | Yaz | Düzenle | Sil |
 |---|---|---|---|---|
 | Starship (`starship`) | `list` | `create` | `update` | `delete` (arşivler), `restore` |
-| Ansiklopedi (`ansiklopedi`) | `search`, `get`, `categories` | `create`, `upload_image` | `update` | `archive`, `unarchive` |
+| Ansiklopedi (`ansiklopedi`) | `search`, `get`, `categories`, `wanted`, `check_queue` | `create`, `upload_image` | `update`, `check_record` | `archive`, `unarchive` |
 | Haber (`haber`) | `list`, `get` | `create` | `update` | `archive`, `restore` |
 | Site raporu (`rapor`) | `summary` ve bölüm işlemleri | – | – | – |
 

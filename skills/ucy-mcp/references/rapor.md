@@ -28,7 +28,7 @@ Her işlem yalnız isteğe bağlı bir `date` alanı alır:
 | `security` | Güvenlik uyarıları ve engellenen kaynaklar (yalnız sayılar ve türler) |
 | `chat` | Sohbet kullanımı: mesaj ve gönderen sayıları, en hareketli herkese açık odalar |
 | `posts` | O gün oluşturulan topluluk gönderileri, haberler ve Starship paylaşımları |
-| `wiki` | Yeni ve yayınlanan ansiklopedi maddeleri, düzenleme sayıları |
+| `wiki` | Yeni ve yayınlanan ansiklopedi maddeleri, düzenleme sayıları, o günkü doğrulamalar (`fact_checks`: sorunsuz, düzeltilen, insana bırakılan; bırakılanların özeti) |
 | `articles` | Oluşturulan ve yayınlanan makaleler |
 | `autopilot` | Otomatik pilotun o gün oluşturdukları ve güncelledikleri |
 | `moderation` | O gün gelen şikâyetler, yasaklar, başvurular; bekleyen onay kuyrukları |

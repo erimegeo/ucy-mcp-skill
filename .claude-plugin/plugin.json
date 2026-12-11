@@ -1,7 +1,7 @@
 {
   "name": "ucy-mcp",
   "description": "Uzay Çağında Yolculuk (uzaycaginda.org) MCP sunucusunu doğru kullanma rehberi: haber, Starship anlık güncellemesi, ansiklopedi ve yönetici için site raporu.",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "homepage": "https://uzaycaginda.org/dokumanlar/mcp-baslangic",
   "author": {
     "name": "Uzay Çağında Yolculuk",
