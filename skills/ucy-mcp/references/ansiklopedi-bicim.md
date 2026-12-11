@@ -270,7 +270,7 @@ Kurallar:
 - Kaynaktaki kadar hassasiyet: kaynak 3 basamak veriyorsa 3 basamak yaz. Çok noktalı veride (tayf) gerekirse kaynağın kendi örneklemesini kullan; seyreltme yapacaksan `caption`'da söyle.
 - Eksen adı Türkçe ve birimli olsun. Birim, eksen adında değil `unit`'te durur.
 - Grafiğin gösterdiği ana sonuç metinde de kaynaklı olarak yazılır; metin grafiğe dayanmaz.
-- Bozuk grafik kaydı engellemez, yalnız sitede not olarak görünür. Yazmadan önce JSON'un geçerli olduğunu, sayıların tırnaksız olduğunu ve sınırları aşmadığını kontrol et; yazdıktan sonra sayfayı okuyup grafiğin çizildiğine bak.
+- Bozuk grafik kaydı engellemez: madde kaydedilir, yanıtın `warnings` alanında "N. grafik sayfada gösterilemeyecek: …" döner ve sitede grafiğin yerinde bir not görünür. Böyle bir uyarı gelirse grafiği hemen düzeltip yeniden yaz. Yazmadan önce JSON'un geçerli olduğunu, sayıların tırnaksız olduğunu ve sınırları aşmadığını kontrol et.
 
 **Görsel grafik.** Vikipedi'de olduğu gibi:
 - Wikimedia Commons'ta özgür lisanslı grafiği bul; çoğu SVG'dir. SVG yüklenemez: PNG küçük resmini en az 1280 px genişlikte kullan (`…/thumb/…/x.svg/1600px-x.svg.png`), yoksa eksen yazıları okunmaz.
