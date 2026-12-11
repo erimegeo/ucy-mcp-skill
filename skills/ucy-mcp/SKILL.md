@@ -107,7 +107,7 @@ Aynı kaynak için ikinci güncelleme `DUPLICATE_SOURCE` verir. Yetki yoksa gün
    - `update` sayfanın içeriğini **tamamen değiştirir**: `content_html`, `infobox_data`, `references`, `meta_description` ve kategoriler verilmezse boşalır.
    - Bu yüzden önce `get` ile tüm alanları al. Yalnız değişen yeri değiştir; HTML'i yeniden biçimlendirme ya da "düzeltme". Sonra her şeyi geri gönder.
    - `base_revision_number` (get'teki `revision_number`) ve yayında `edit_summary` zorunludur.
-6. **Biçime uy.** HTML biçimi sitenin diğer maddeleriyle birebir aynı olmalı: kaynak rozetleri, bölüm başlıkları, iç bağlantılar, tablolar, "Dış Bağlantılar". Bkz. [references/ansiklopedi-bicim.md](references/ansiklopedi-bicim.md).
+6. **Biçime uy.** HTML biçimi sitenin diğer maddeleriyle birebir aynı olmalı: kaynak rozetleri, bölüm başlıkları, iç bağlantılar, tablolar, zaman damgaları, formüller, grafikler, "Dış Bağlantılar". Bkz. [references/ansiklopedi-bicim.md](references/ansiklopedi-bicim.md).
 7. **Ne yazılacak, ne doğrulanacak?** `wanted` sitede bağlantı verilen ama yazılmamış maddeleri, `check_queue` doğrulanacak maddeleri sırayla verir. Doğrulamada yalnız kaynakla kanıtlanan hatayı en küçük değişiklikle düzelt, emin olamadığını işaretle ve sonucu `check_record` ile kaydet.
 
 Ayrıntı: [references/ansiklopedi.md](references/ansiklopedi.md).

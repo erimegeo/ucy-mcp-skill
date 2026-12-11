@@ -4,7 +4,7 @@ Bu kılavuz, sitede yayında olan maddelerin `content_html`'inden çıkarıldı;
 
 Genel:
 - HTML tek satırdır: etiketler arasında satır sonu ya da girinti yok.
-- Kullanılan etiketler: `p strong em h1 h2 hr a span ul li div table colgroup col tbody tr th td img`. `h3`, `blockquote`, `figure`, `br` ve satır içi `style` kullanılmaz.
+- Kullanılan etiketler: `p strong em h1 h2 hr a span ul li div table colgroup col tbody tr th td img`; gerektiğinde `sub sup` (§12) ve uzun alıntı için `figure blockquote figcaption` (§14). `h3`, `br` ve satır içi `style` kullanılmaz. Editördeki bilgi kutucuğu (`div[data-callout]`) ve katlanır bölüm (`details`) ansiklopedi maddesinde kullanılmaz: katlanan içerik okurdan ve aramadan saklanır.
 - Metin Türkçe; kesme işareti düz `'` (`Roketsan'ın`). Metin içinde `&` → `&amp;`, `<` → `&lt;`; `"` metinde düz kalır. Nitelik (attribute) değerlerinde `"` → `&quot;`, `&` → `&amp;`.
 
 ## 1. Giriş (lead) paragrafları
@@ -82,9 +82,12 @@ Henüz yazılmamış ama yazılması gereken bir konuya bağlantı (sitede kırm
 ## 6. Zaman damgası (zaman-duyarlı işaret) — `data-ts-*`
 Eskiyebilecek bilgiyi saran `span`. Kaynak rozetleri span'ın KAPANIŞINDAN SONRA gelir; span içinde bağlantı olabilir. Nitelik sırası sabit: `data-ts-id`, `data-ts-type`, `data-ts-from`, [`data-ts-to`], `data-ts-expires`.
 - `data-ts-id`: her işaret için YENİ UUID v4 (küçük harf). Başka maddede ya da aynı maddede tekrar kullanılamaz (veritabanında tekildir; çakışan işaret sessizce kaybolur). Aşağıdaki örneklerdeki kimlikler gerçek maddelere aittir; kopyalama, her seferinde yenisini üret (ör. kod çalıştırabiliyorsan `python3 -c "import uuid;print(uuid.uuid4())"`).
-- Kullanılan türler (sitede kullanılan iki tür):
+- Türler (yayındaki maddelerde şimdiye dek yalnız ilk ikisi var):
   - `as_of` ("… itibarıyla"): bugün geçerli olup değişebilecek bilgi (görevdeki kişi, sayılar, durum). `data-ts-from` = bilginin geçerli olduğu tarih (çoğu zaman maddeyi yazdığın/doğruladığın gün); `data-ts-to` = gözden geçirme tarihi (3–12 ay sonrası; her `as_of`'ta yazılır); `data-ts-expires` = `<to>T23:59:59Z`.
   - `scheduled` ("… tarihinde planlanan"): gelecekte planlanan olay. Yalnız `data-ts-from` = planlanan tarih (bilinmiyorsa dönemin son günü, ör. "2027'nin ilk aylarına" → `2027-03-31`); `data-ts-to` YOK; `data-ts-expires` = `<from>T00:00:00Z`.
+  - `valid_until` ("… tarihine kadar geçerli"): bilgi bilinen bir tarihe kadar geçerli (süreli anlaşma, geçici kapanış, bitiş tarihi açıklanmış görev). Yalnız `data-ts-to` = bitiş tarihi; `data-ts-from` YOK; `data-ts-expires` = `<to>T23:59:59Z`.
+  - `valid_range` ("… arasında geçerli"): bilgi iki tarih arasında geçerli (bir istasyondaki ekibin görev dönemi, bir gözlem kampanyası). `data-ts-from` = başlangıç, `data-ts-to` = bitiş; `data-ts-expires` = `<to>T23:59:59Z`.
+- Süresi dolan `valid_until`, `valid_range` ve `scheduled` işaretinin metni sitede üstü çizili görünür; `as_of` üstü çizilmez, yalnız gözden geçirilmesi istenir. Bugün doğru olup ileride değişebilecek bilgi `as_of`'tur; bitiş tarihi kesin bilinmiyorsa `valid_until` kullanma.
 - Tarihler `YYYY-AA-GG`. `data-ts-expires` sunucuda yeniden hesaplanır.
 
 ```html
@@ -95,6 +98,11 @@ Eskiyebilecek bilgiyi saran `span`. Kaynak rozetleri span'ın KAPANIŞINDAN SONR
 ```
 ```html
 <span data-ts-id="308dc212-d22d-4eba-be81-887cd12caf85" data-ts-type="scheduled" data-ts-from="2027-03-31" data-ts-expires="2027-03-31T00:00:00Z">MK1'in ilk fırlatması, New Glenn'in rampa kazası nedeniyle 2027'nin ilk aylarına kaydı.</span>
+```
+Biçim örnekleri (yayında henüz yok; kimlikleri her seferinde yeniden üret):
+```html
+<span data-ts-id="{yeni UUID}" data-ts-type="valid_until" data-ts-to="2027-06-30" data-ts-expires="2027-06-30T23:59:59Z">…</span>
+<span data-ts-id="{yeni UUID}" data-ts-type="valid_range" data-ts-from="2026-09-01" data-ts-to="2027-03-31" data-ts-expires="2027-03-31T23:59:59Z">…</span>
 ```
 (ayrıca `iac`: `<span data-ts-id="7917b1cd-6539-4eb6-8bc4-9c1fdcb89534" data-ts-type="scheduled" data-ts-from="2027-09-27" data-ts-expires="2027-09-27T00:00:00Z">78. Uluslararası Uzay Kongresi'nin 27 Eylül-1 Ekim 2027 tarihlerinde Poznań'da …</span>`)
 
@@ -132,6 +140,7 @@ Yayından gerçek bir örnek (adresler kısaltıldı):
 - **`data-source-description`:** Türkçe açıklama ve tarih.
 - **`data-source-link`:** Commons dosya sayfası; görselin kendi adresi değil.
 - **Lisans:** Yalnız özgür lisanslı görsel kullan (kamu malı, CC BY, CC BY-SA). Logo ya da telifli fotoğraf kullanma; uygun görsel yoksa görselsiz yaz.
+- **Grafik ve diyagram:** §13.
 - **Kapak:** Kapak görseli içerikte ayrıca kullanılmaz. Kapak `featured_image_url` ve `infobox_data.image_url` alanlarına yazılır.
 
 ## 9. Dış Bağlantılar (kapanış)
@@ -160,3 +169,56 @@ Maddeler böyle biter: `<hr /><h1>Dış Bağlantılar</h1><ul>` + her bağlantı
 
 ## 11. Kaynak (`references`) nesneleri
 Alanlar ve örnek: [ansiklopedi.md](ansiklopedi.md) "Kaynak nesneleri". `data-ref-title` ile kaynağın `title`'ı harfi harfine aynı olmalı (düz kesme işaretiyle; `&#x27;` değil). Kaynak rozetini `{…}` ya da başka bir işaretle sarma; rozet tek başına durur.
+
+## 12. Formüller (matematik, fizik) ve kimya
+Bu bölümdeki örnekler editörün ürettiği biçimdir; yayındaki maddelerde henüz formül yok.
+
+**Ne zaman:** Konunun kendisi bir yasa, denklem ya da tepkimeyse (roket denklemi, Kepler yasaları, kaçış hızı, yakıt tepkimesi) formül yaz. Formülü süs olsun diye koyma: bir kurum ya da kişi maddesinin formüle ihtiyacı yoktur. Formülü kaynaktan al; onu veren cümleye kaynak rozetini koy. Formülü görsel olarak ekleme.
+
+**Biçim:** Formül boş bir öğedir. LaTeX kaynağı `data-latex` niteliğinde durur, site sunucuda çizer.
+- Satır içi, cümlenin akışında (`<p>` içinde): `<span data-type="inline-math" data-latex="…"></span>`
+- Ayrı satırda, ortalanmış (blok düzeyinde, `<p>` içine konmaz): `<div data-type="block-math" data-latex="…"></div>`
+- `data-latex` içinde `&` → `&amp;` (hizalamadaki `&` dahil), `<` → `&lt;`, `>` → `&gt;`, `"` → `&quot;`. Ters bölü tektir (`\frac`); JSON'a yazarken JSON kaçışı ayrıca gelir.
+
+```html
+<p>Bir roketin yakıtını yakarak kazanabileceği hız değişimi Tsiolkovski roket denklemiyle verilir:<span data-reference="true" data-ref-number="3" data-ref-title="…" class="reference-badge">[3]</span></p><div data-type="block-math" data-latex="\Delta v = v_e \ln \frac{m_0}{m_f}"></div><p>Burada <span data-type="inline-math" data-latex="v_e"></span> etkin egzoz hızı, <span data-type="inline-math" data-latex="m_0"></span> yakıtlı ilk kütle, <span data-type="inline-math" data-latex="m_f"></span> yakıt bittikten sonraki kütledir.</p>
+```
+```html
+<div data-type="block-math" data-latex="\begin{aligned} v_\mathrm{y} &amp;= \sqrt{\frac{GM}{r}} \\ v_\mathrm{k} &amp;= \sqrt{\frac{2GM}{r}} \end{aligned}"></div>
+```
+
+**LaTeX kuralları:**
+- Site, Vikipedi'deki gibi LaTeX'in matematik alt kümesini çizer (KaTeX; amsmath ortamları dahil): `\frac`, `\sqrt`, `\sum`, `\int`, `\vec`, `\hat`, `\dot`, `\mathrm`, `\text`, `aligned`, `align`, `gather`, `cases`, `pmatrix`, `\tag`. Belge komutları (`\documentclass`, `\usepackage`), `\label`, `\ref`, `\eqref` ve `$` sarmalayıcıları yazma.
+- `align`, `equation` ve `gather` yalnız ayrı satırda (`block-math`) çalışır. Birden çok satırı hizalarken `aligned` kullan, satırları `\\` ile ayır.
+- Değişkenler eğik kalır; birimler, çok harfli adlar ve diferansiyel `d` dik yazılır: `\mathrm{km/s}`, `\mathrm{d}t`, `v_\mathrm{k}`. Sayı ile birim arasına ince boşluk: `7{,}8\,\mathrm{km/s}`.
+- Kısayollar: `\SI{7{,}8}{km/s}`, `\si{m/s^2}`, `\dv{x}{t}`, `\pdv{f}{x}`, `\abs{x}`, `\norm{\vec v}`, `\vb{F}`. Bunlar siunitx ve physics paketlerinin küçük bir alt kümesidir; birimler düz yazılır (`\SI{3}{km}` çalışır, `\SI{3}{\kilo\metre}` çalışmaz).
+- Türkçe ondalık virgül süslü parantez içinde: `3{,}14` (düz `3,14` virgülden sonra boşluk bırakır). Binlik ayırıcı metindeki gibi nokta: `299.792.458`.
+- Formül içinde Türkçe sözcük gerekiyorsa `\text{…}`.
+- Formülden sonra her sembolü metinde açıkla (ilk örnekteki gibi). Formülün içine noktalama koyma; formülü tanıtan cümle iki noktayla biter.
+- Hatalı LaTeX sayfayı bozmaz ama formül sitede kırmızı kaynak metin olarak görünür. Yazmadan önce süslü parantezlerin dengeli, komutların doğru olduğunu kontrol et.
+- Basit birim üssü ve kimyasal formül düz metinde kalabilir: `km<sup>2</sup>` ya da `km²`, `CO<sub>2</sub>` ya da `CO₂`. Denklem ve tepkime formül öğesiyle yazılır.
+
+**Kimya:** Tepkime ve kimyasal formüller aynı öğelerde mhchem `\ce{…}` ile yazılır; sayılar kendiliğinden alt simge olur.
+- Ok `->`, denge `<=>`, ok üstünde koşul `->[\text{ısı}]`; yük `SO4^2-`, `Fe^3+`; izotop `^{14}_{6}C`; hâl `(k)`, `(s)`, `(g)`, `(suda)`; hidrat `CuSO4 * 5H2O`; birimli nicelik `\pu{3 km/s}`.
+- Nitelik içinde `>` → `&gt;`:
+
+```html
+<p>Raptor motoru sıvı metanı sıvı oksijenle yakar:</p><div data-type="block-math" data-latex="\ce{CH4 + 2O2 -&gt; CO2 + 2H2O}"></div>
+```
+- Matematikle karışık ifadede (denge sabiti gibi) `\ce{}` formülün içinde kullanılır: `K = \frac{[\ce{H+}][\ce{A-}]}{[\ce{HA}]}`.
+
+## 13. Grafik ve diyagram
+Konuyu bir veri görseli en iyi anlatıyorsa (bir yıldızın spektrumu, ışık eğrisi, yörünge şeması, roketlerin boy karşılaştırması, Hertzsprung–Russell diyagramı) maddeye grafik koy. Vikipedi'de olduğu gibi grafik görsel olarak eklenir:
+- Wikimedia Commons'ta özgür lisanslı grafiği bul; çoğu SVG'dir. SVG yüklenemez: PNG küçük resmini en az 1280 px genişlikte kullan (`…/thumb/…/x.svg/1600px-x.svg.png`), yoksa eksen yazıları okunmaz.
+- §8'deki görsel bloğuyla ekle. Okunabilsin diye `data-image-size="large"` + `data-image-position="center"` ya da `medium` kullan; `small` kullanma.
+- `alt`: grafiğin ne gösterdiği, kısaca (ör. "Güneş ışınımının dalga boyuna göre şiddeti"). `data-source-description`: eksenler ve birimleri, verinin kaynağı ve tarihi. `data-source-name`: hazırlayan · lisans.
+- Dergi makalelerindeki şekiller çoğu zaman özgür lisanslı değildir; lisansı dosya sayfasında doğrula. Verisi doğrulanamayan grafik kullanma. Kendin grafik üretme, veri uydurma.
+- Grafiğin gösterdiği ana sonuç metinde de kaynaklı olarak yazılır; metin grafiğe dayanmaz.
+- Uygun özgür grafik yoksa veriyi tabloyla ver (§7) ya da grafiksiz yaz.
+
+## 14. Alıntı
+Seyrek kullan: bir kişinin bilinen sözü ya da bir belgenin kilit cümlesi. Kısa alıntı tırnak içinde cümlede kalır. Uzun alıntı blok düzeyinde, kaynak rozeti alıntı metninin sonunda:
+
+```html
+<figure class="attributed-quote"><blockquote><p>Alıntı metni.<span data-reference="true" data-ref-number="5" data-ref-title="…" class="reference-badge">[5]</span></p></blockquote><figcaption>Kişi, bağlam (yıl)</figcaption></figure>
+```
