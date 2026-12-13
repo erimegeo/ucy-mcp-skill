@@ -15,7 +15,7 @@ Bu adımları **kullanıcı** yapar; ajan yalnız yol gösterir. Ajan hesap açm
 
 1. `https://uzaycaginda.org/hesap/duzenle#mcp` adresinde **Yapay Zekâ (MCP)** sekmesini aç.
 2. **Yeni anahtar oluştur** düğmesine bas.
-3. Nereye kurulacağını seç: Claude, Claude Code ya da Diğer ajan.
+3. Nereye kurulacağını seç: Kişisel ajan, Claude Code ya da Diğer ajan. Claude uygulaması ve ChatGPT için anahtar gerekmez (aşağıda).
 4. Geçerlilik süresini seç: 7, 30 ya da 90 gün.
 5. İstersen **Gelişmiş** bölümünden anahtarı hesabın izinlerinin bir alt kümesiyle sınırla.
 6. İki adımlı doğrulama kodunu gir ve anahtarı oluştur.
@@ -23,15 +23,25 @@ Bu adımları **kullanıcı** yapar; ajan yalnız yol gösterir. Ajan hesap açm
 
 Anahtar yalnız bu ekranda görünür, `ucyat_` ile başlar. Kaybedilirse eskisi iptal edilip yenisi oluşturulur.
 
-## Claude uygulaması ya da claude.ai
+## Claude uygulaması ve ChatGPT (OAuth, anahtar gerekmez)
 
-1. Ayarlar (Settings) → Bağlayıcılar (Connectors) → Özel bağlayıcı ekle (Add custom connector).
-2. Ad: "Uzay Çağında". Adres: `https://uzaycaginda.org/api/mcp`.
-3. Giriş yöntemi: API anahtarı (API key). Gönderim biçimi (Send as): "Authorization: Bearer".
-4. Anahtarı yapıştır. Başına "Bearer" yazma; Claude kendisi ekler.
-5. Ekle (Add).
+Claude uygulaması (claude.ai, masaüstü, telefon) ve ChatGPT anahtar oluşturmadan OAuth ile bağlanır; ChatGPT zaten API anahtarı kabul etmez. Onayda sitede kullanıcı adına bir anahtar üretilir.
 
-Ücretsiz Claude planında yalnız bir özel bağlayıcı eklenebilir.
+**Claude:** Ayarlar (Settings) → Bağlayıcılar (Connectors) → Özel bağlayıcı ekle (Add custom connector). Ad: "Uzay Çağında". Adres: `https://uzaycaginda.org/api/mcp`. Giriş yöntemi (Sign-in method): **OAuth**; kayıt biçimi sorulursa otomatik kayıt (Automatic registration, DCR). Ekle (Add). Ücretsiz Claude planında yalnız bir özel bağlayıcı eklenebilir.
+
+**ChatGPT:** Ayarlarda Uygulamalar ve Bağlayıcılar (Apps & Connectors) bölümünü aç; gerekiyorsa gelişmiş ayarlardan geliştirici modunu aç (ekran adları sürüme göre değişebilir). Yeni özel MCP bağlayıcısı oluştur. Ad: "Uzay Çağında". MCP sunucu adresi: `https://uzaycaginda.org/api/mcp`. Kimlik doğrulama: **OAuth**; istemci kimliği ve gizli anahtar alanları boş kalır. Oluştur.
+
+İkisinde de `uzaycaginda.org` onay sayfası açılır: kullanıcı giriş yapar, izinleri ve süreyi (7, 30 ya da 90 gün) seçer, iki adımlı doğrulama koduyla onaylar. Bağlantı hesap ayarlarındaki listede "Claude (OAuth)" ya da "ChatGPT (OAuth)" adıyla görünür ve oradan iptal edilir. Normal anahtarla aynı kurallar geçerlidir (5 anahtar sınırına sayılır, e-posta gelir). Yeniden onaylanırsa önceki anahtarı iptal edilir; süre dolunca uygulama yeniden onay ister.
+
+## Kişisel ajan
+
+Kendi yazılmış ya da sunucuda çalışan ajan, bot veya betik için anahtar oluştururken **Kişisel ajan** seçilir. Anahtar ajanın ortamına `UCY_MCP_KEY` adlı gizli değişken olarak girilir; koda ya da depoya yazılmaz. MCP istemci kitaplığında aktarım türü Streamable HTTP, her istekte `Authorization: Bearer <ANAHTAR>` başlığı. Deneme:
+
+```
+curl -s https://uzaycaginda.org/api/mcp -H "Authorization: Bearer $UCY_MCP_KEY" -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
+```
+
+`Accept` başlığında iki tür de olmalı; yoksa 406 döner. Süre dolunca anahtar geçersiz olur; sürekli çalışan ajanda süre dolmadan yeni anahtar konur.
 
 ## Claude Code
 
@@ -87,6 +97,8 @@ Yönetici her kişiye içerik türü başına işlem izinleri verir. Bir araç, 
 
 - **MCP sekmesi yok:** Hesaba erişim açılmamış. Kullanıcı yöneticiye başvurur.
 - **Anahtar oluşturma düğmesi kapalı:** İki adımlı doğrulama kapalı. Kullanıcı önce onu açar.
-- **Claude bağlayıcısı çalışmıyor:** Anahtarın başında büyük olasılıkla "Bearer" var. Anahtar "Bearer" olmadan yapıştırılmalı.
+- **Onay sayfası "uygulama tanınmıyor" diyor:** Claude'da başka bir kayıt biçimi seçilmiş olabilir. Bağlayıcı silinip otomatik kayıt (DCR) ile yeniden eklenir.
+- **ChatGPT API anahtarı alanı göstermiyor:** ChatGPT yalnız OAuth destekler. Kimlik doğrulamada OAuth seçilir, anahtar gerekmez.
+- **Onay sayfası iki adımlı doğrulama istiyor:** OAuth onayı da ikinci faktör ister. Kullanıcı **Güvenlik** bölümünden açar ve bağlantıyı yeniden başlatır.
 - **Araç listesinde `haber` yok:** Anahtarda haber izni yok. Kullanıcı izinleri kontrol eder ya da yeni anahtar oluşturur.
 - **`/api/mcp` 404 dönüyor:** MCP o ortamda kapalı olabilir ya da anahtar eksik.

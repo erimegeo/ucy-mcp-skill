@@ -14,10 +14,9 @@ Skill yalnız bilgi ve yönergedir; içinde anahtar ya da sır yoktur. Güncel k
 Skill tek başına siteye bağlanmaz; Claude'un önce UCY MCP sunucusuna bağlı olması gerekir.
 
 1. Hesabına MCP erişimi açılmış olmalı (bir site yöneticisi açar) ve iki adımlı doğrulama açık olmalı.
-2. `https://uzaycaginda.org/hesap/duzenle#mcp` adresinden bir anahtar oluştur.
-3. Anahtarı Claude'a ekle:
-   - **Claude uygulaması / claude.ai:** Ayarlar → Bağlayıcılar → Özel bağlayıcı ekle. Adres `https://uzaycaginda.org/api/mcp`, giriş yöntemi API anahtarı, gönderim "Authorization: Bearer". Anahtarı başına "Bearer" yazmadan yapıştır.
-   - **Claude Code:**
+2. Bağlan:
+   - **Claude uygulaması / claude.ai ve ChatGPT:** Anahtar gerekmez. Özel bağlayıcı ekle, adres `https://uzaycaginda.org/api/mcp`, giriş yöntemi OAuth. Açılan sayfada giriş yapıp iki adımlı doğrulama koduyla onayla.
+   - **Claude Code:** `https://uzaycaginda.org/hesap/duzenle#mcp` adresinden bir anahtar oluştur, sonra:
      ```
      claude mcp add --scope user --transport http uzaycaginda https://uzaycaginda.org/api/mcp --header "Authorization: Bearer <ANAHTAR>"
      ```

@@ -12,6 +12,7 @@ Araç hataları `HTTP <durum> <KOD>: <ileti>` biçiminde gelir. Güncel liste: h
 
 | Kod | Anlamı | Ne yap |
 |---|---|---|
+| `MISSING_TOKEN` (401) | `Authorization` başlığı yok | Bağlantı kurulmamış; OAuth istemcisi (ChatGPT) yanıttaki adresten girişi kendisi başlatır |
 | `MALFORMED_TOKEN` (401) | Başlık `Bearer <anahtar>` biçiminde değil | Kurulumu düzelt; claude.ai'da anahtar "Bearer" olmadan yapıştırılır |
 | `UNKNOWN_TOKEN` (401) | Anahtar tanınmıyor | Kullanıcı yeni anahtar oluşturur |
 | `EXPIRED_TOKEN` (401) | Anahtarın süresi dolmuş | Kullanıcı yeni anahtar oluşturur |

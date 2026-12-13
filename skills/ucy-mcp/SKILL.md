@@ -7,7 +7,7 @@ description: Uzay Çağında Yolculuk (UCY, uzaycaginda.org) sitesinin MCP sunuc
 
 Uzay Çağında Yolculuk, Türkçe bir uzay bilimi iletişim platformudur: haberler, makaleler, ortak yazılan bir ansiklopedi, Starship anlık akışı ve topluluk. MCP sunucusu, kullanıcının **kendi hesabıyla ve kendi izinleri dahilinde** bu içeriklerin bir kısmını bir yapay zekâ ajanına açar.
 
-- Sunucu: `https://uzaycaginda.org/api/mcp` (Streamable HTTP, `Authorization: Bearer ucyat_…`)
+- Sunucu: `https://uzaycaginda.org/api/mcp` (Streamable HTTP, `Authorization: Bearer ucyat_…`; Claude uygulaması ve ChatGPT anahtarsız, OAuth ile bağlanır)
 - Araçlar: `starship`, `haber`, `ansiklopedi`; site yöneticisinde ayrıca salt okunur `rapor`. İstemciye göre adları `mcp__uzaycaginda__haber` gibi görünebilir. Her araç tek bir `action` alanıyla çalışır.
 - Herkese açık güncel belgeler: `https://uzaycaginda.org/dokumanlar/<slug>.md`. MCP için `mcp-baslangic`, `haber-mcp`, `ansiklopedi-mcp`, `starship-anlik`. Her seferinde okuman gerekmez. Bir hata bu skill'le açıklanamıyorsa ya da bir kural tutmuyorsa belgeye bak; belge bu skill'den yenidir.
 
