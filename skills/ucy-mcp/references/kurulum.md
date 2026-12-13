@@ -31,7 +31,7 @@ Claude uygulaması (claude.ai, masaüstü, telefon) ve ChatGPT anahtar oluşturm
 
 **ChatGPT:** Ayarlarda Uygulamalar ve Bağlayıcılar (Apps & Connectors) bölümünü aç; gerekiyorsa gelişmiş ayarlardan geliştirici modunu aç (ekran adları sürüme göre değişebilir). Yeni özel MCP bağlayıcısı oluştur. Ad: "Uzay Çağında". MCP sunucu adresi: `https://uzaycaginda.org/api/mcp`. Kimlik doğrulama: **OAuth**; istemci kimliği ve gizli anahtar alanları boş kalır. Oluştur.
 
-İkisinde de `uzaycaginda.org` onay sayfası açılır: kullanıcı giriş yapar, izinleri ve süreyi (7, 30 ya da 90 gün) seçer, iki adımlı doğrulama koduyla onaylar. Bağlantı hesap ayarlarındaki listede "Claude (OAuth)" ya da "ChatGPT (OAuth)" adıyla görünür ve oradan iptal edilir. Normal anahtarla aynı kurallar geçerlidir (5 anahtar sınırına sayılır, e-posta gelir). Yeniden onaylanırsa önceki anahtarı iptal edilir; süre dolunca uygulama yeniden onay ister.
+İkisinde de `uzaycaginda.org` onay sayfası açılır: kullanıcı giriş yapar, izinleri ve süreyi (7, 30 ya da 90 gün) seçer, iki adımlı doğrulama koduyla onaylar. Bağlantı hesap ayarlarındaki listede "Claude (OAuth)" ya da "ChatGPT (OAuth)" adıyla görünür ve oradan iptal edilir. Normal anahtarla aynı kurallar geçerlidir (10 anahtar sınırına sayılır, e-posta gelir). Yeniden onaylanırsa önceki anahtarı iptal edilir; süre dolunca uygulama yeniden onay ister.
 
 ## Kişisel ajan
 
@@ -70,7 +70,7 @@ Uzak sunucu ekle. Tür sorulursa HTTP ya da "Streamable HTTP" seç. Başlık ad�
 ## Anahtar kuralları
 
 - **Süre:** 7, 30 ya da 90 gün; süre dolunca anahtar `EXPIRED_TOKEN` verir.
-- **Sayı:** Aynı anda en çok 5 etkin anahtar olabilir. Fazlasında `TOO_MANY_KEYS` döner.
+- **Sayı:** Aynı anda en çok 10 etkin anahtar olabilir. Fazlasında `TOO_MANY_KEYS` döner.
 - **Tarayıcı:** Anahtar tarayıcıdan kullanılamaz. Çerez ya da tarayıcı başlığı taşıyan istek `BROWSER_REJECTED` ile reddedilir. Bağlantı bir istemciden yapılmalı: uygulama, terminal ya da sunucu.
 - **İzinler:** Anahtar yalnız hesaba verilen izinlerle, daraltıldıysa yalnız seçilenlerle çalışır.
 - **Bildirim:** Yeni anahtar oluşturulunca e-posta gelir. Anahtar yeni bir ağdan kullanılınca anahtar başına günde en çok bir uyarı gelir. Kullanıcı bu kullanımı tanımıyorsa anahtarı hemen iptal etmeli.

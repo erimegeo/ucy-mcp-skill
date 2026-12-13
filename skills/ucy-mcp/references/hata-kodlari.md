@@ -22,7 +22,7 @@ Araç hataları `HTTP <durum> <KOD>: <ileti>` biçiminde gelir. Güncel liste: h
 | `MCP_ACCESS_DISABLED` (403) | Hesabın MCP erişimi kapalı | Kullanıcı yöneticiye başvurur |
 | `USER_BANNED` (403) | Hesap askıda | — |
 | `SOURCE_NOT_ALLOWED` (403) | Anahtar belirli ağlarla sınırlı, istek o ağdan gelmiyor | Kullanıcı anahtarı kontrol eder |
-| `TOO_MANY_KEYS` | En çok 5 etkin anahtar | Kullanıcı birini iptal eder |
+| `TOO_MANY_KEYS` | En çok 10 etkin anahtar | Kullanıcı birini iptal eder |
 
 ## Yetki
 
