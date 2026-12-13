@@ -7,15 +7,15 @@ Bu adımları **kullanıcı** yapar; ajan yalnız yol gösterir. Ajan hesap açm
 ## Ön koşullar
 
 - **MCP erişimi:** Bir site yöneticisi kullanıcının hesabına MCP erişimi açmış olmalı. Açılınca e-posta ve site bildirimi gelir. Erişim yoksa ayarlarda MCP sekmesi görünmez; kullanıcı yöneticiye başvurur.
-- **İki adımlı doğrulama:** Hesapta açık olmalı. Kapalıysa "Yeni anahtar oluştur" düğmesi kapalıdır; önce **Güvenlik** bölümünden açılır.
+- **İki adımlı doğrulama:** Hesapta açık olmalı. Kapalıysa "Yeni bağlantı" düğmesi kapalıdır; önce **Güvenlik** bölümünden açılır. OAuth onayı da ikinci faktör ister.
 - **Hesap durumu:** Hesap askıda olmamalı.
 - **İçeriğe göre ek yetki:** Haber yazmak için hesabın sitede haber paylaşma yetkisi, Starship paylaşmak için Starship paylaşma yetkisi gerekir. MCP, sitenin kullanıcıya tanıdığından fazlasını yaptırmaz.
 
 ## Anahtar oluşturma
 
 1. `https://uzaycaginda.org/hesap/duzenle#mcp` adresinde **Yapay Zekâ (MCP)** sekmesini aç.
-2. **Yeni anahtar oluştur** düğmesine bas.
-3. Nereye kurulacağını seç: Kişisel ajan, Claude Code ya da Diğer ajan. Claude uygulaması ve ChatGPT için anahtar gerekmez (aşağıda).
+2. **Yeni bağlantı** düğmesine bas.
+3. Uygulamayı seç: ChatGPT ya da Claude, Kişisel ajan, Claude Code ya da Diğer ajan. **ChatGPT ya da Claude** seçilirse anahtar oluşturulmaz; yalnız sunucu adresi gösterilir, gerisini OAuth halleder (aşağıda). ChatGPT ya da Claude için ayrıca anahtar oluşturulmamalı.
 4. Geçerlilik süresini seç: 7, 30 ya da 90 gün.
 5. İstersen **Gelişmiş** bölümünden anahtarı hesabın izinlerinin bir alt kümesiyle sınırla.
 6. İki adımlı doğrulama kodunu gir ve anahtarı oluştur.
