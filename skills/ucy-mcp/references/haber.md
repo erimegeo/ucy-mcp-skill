@@ -40,7 +40,7 @@ Güncel belge: https://uzaycaginda.org/dokumanlar/haber-mcp.md
 | `image_source_url` | hayır | Kapağın yayımlandığı sayfa. Verilmezse ilk kaynak. |
 | `images` | hayır | İçerik görselleri, en çok 10 (aşağıda). |
 
-**Kategoriler:** Yapay Zeka, Roketler ve Uzay Araçları, Çin Uzay Endüstrisi, Japon Uzay Endüstrisi, ESA haberleri, NASA haberleri, TUA haberleri, Rusya Uzay Endüstrisi, Rocket Lab Haberleri, Blue Origin Haberleri, Starship, SpaceX, Starlink, Bilim, Astronomi, Genel.
+**Kategoriler:** Yapay Zeka, Roketler ve Uzay Araçları, Çin Uzay Endüstrisi, Japon Uzay Endüstrisi, ESA haberleri, NASA haberleri, TUA haberleri, Rusya Uzay Endüstrisi, Rocket Lab Haberleri, Blue Origin Haberleri, Starship, SpaceX, Starlink, Bilim, Astronomi, Genel, Ay Keşfi, Mars Keşfi, Hindistan Uzay Endüstrisi.
 
 **Adres (slug):** Site üretir: kategori öneki ve 6 haneli sayı, ör. `nasa-430242`, `starship-135985`. Sen seçmezsin ve sonradan değişmez.
 
