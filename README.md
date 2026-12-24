@@ -2,7 +2,7 @@
 
 [Uzay Çağında Yolculuk](https://uzaycaginda.org) sitesinin MCP sunucusunu Claude'un rahat ve doğru kullanması için hazırlanmış bir skill. Skill, Claude'a şunları öğretir:
 
-- **Araçlar:** `haber` ile haber yazma ve düzenleme, `starship` ile Starship anlık güncellemesi paylaşma, `ansiklopedi` ile madde arama, okuma, yazma ve düzenleme; site yöneticisi için salt okunur `rapor` ile sitenin gün özeti.
+- **Araçlar:** `haber` ile haber yazma ve düzenleme, `makale` ile makale yazma, görsel ve kaynak ekleme ve editöre gönderme, `starship` ile Starship anlık güncellemesi paylaşma, `ansiklopedi` ile madde arama, okuma, yazma ve düzenleme; site yöneticisi için salt okunur `rapor` ile sitenin gün özeti.
 - **Kurallar:** izinler, taslak ve yayın farkı, alan sınırları, görsel ekleme ve hata kodları.
 - **Ansiklopedi biçimi:** maddelerin HTML biçimi (kaynak rozetleri, iç bağlantılar, bilgi kutusu, tablolar, görseller), yayındaki maddelerden çıkarılmış olarak.
 - **Yazım ilkeleri:** doğruluk, kaynak gösterme ve Türkçe üslup.
@@ -52,11 +52,12 @@ cp -r ucy-mcp-skill/skills/ucy-mcp ~/.claude/skills/
 Bağlantı ve skill kuruluyken Claude'a doğal biçimde yaz:
 
 - "ESA'nın Argonaut sözleşmesi hakkında kaynaklı bir haber yaz, görsel koy ve siteye at."
+- "Kara delikler hakkında eğitici bir makale yaz, kaynaklı ve görselli olsun; taslak olarak kaydet."
 - "Starship'e paylaş: FAA Flight 16 lisansını verdi, kaynak <adres>."
 - "Ansiklopedideki turksat-6a maddesinde fırlatma saatini kaynağıyla düzelt."
 - "Ansiklopediye Kármán çizgisi maddesini yaz, taslak olarak kaydet."
 
-Claude yazmadan önce var olan içeriğe bakar ve kaynakları açıp okur. Kendi yazdığı uzun metni yayınlamadan önce sana gösterir. İş bitince sonucu ve adresi bildirir.
+Claude yazmadan önce var olan içeriğe bakar ve kaynakları açıp okur. Kendi yazdığı uzun metni yayınlamadan önce sana gösterir; makaleyi hiç yayınlamaz, taslak olarak kaydeder. İş bitince sonucu ve adresi bildirir.
 
 ## İçerik
 
@@ -66,6 +67,7 @@ skills/ucy-mcp/
 └── references/
     ├── kurulum.md                    # bağlantı, anahtar, izin modeli
     ├── haber.md                      # haber aracı
+    ├── makale.md                     # makale aracı
     ├── starship.md                   # Starship aracı
     ├── ansiklopedi.md                # ansiklopedi aracı
     ├── ansiklopedi-bicim.md          # madde HTML biçimi

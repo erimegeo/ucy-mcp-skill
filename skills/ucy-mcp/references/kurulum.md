@@ -85,12 +85,13 @@ Yönetici her kişiye içerik türü başına işlem izinleri verir. Bir araç, 
 | Starship (`starship`) | `list` | `create` | `update` | `delete` (arşivler), `restore` |
 | Ansiklopedi (`ansiklopedi`) | `search`, `get`, `categories`, `wanted`, `check_queue` | `create`, `upload_image` | `update`, `check_record` | `archive`, `unarchive` |
 | Haber (`haber`) | `list`, `get` | `create` | `update` | `archive`, `restore` |
+| Makale (`makale`) | `list`, `get`, `options` | `create`, `upload_image` | `update`, `submit`, `set_authors`, `leave` | `delete_draft`, `unpublish`, `delete`, `restore` |
 | Site raporu (`rapor`) | `summary` ve bölüm işlemleri | – | – | – |
 
-- **Onaysız yayın:** Her tür için ayrı bir izindir. Yoksa içerik taslak ya da onay bekleyen olarak kaydedilir; ayrıntı her aracın referansında.
-- **Tam yetki:** Yalnız site yöneticisi hesaplarına verilir. Tüm işlemleri ve başkasının içeriği üzerinde işlem yapmayı açar, ama onaysız yayını kendiliğinden getirmez.
+- **Onaysız yayın:** Her tür için ayrı bir izindir. Yoksa içerik taslak ya da onay bekleyen olarak kaydedilir; ayrıntı her aracın referansında. Makalede bu izin yoktur: yayına her zaman sitede bir editör alır.
+- **Tam yetki:** Yalnız site yöneticisi hesaplarına verilir. Tüm işlemleri ve başkasının içeriği üzerinde işlem yapmayı açar (makale hariç: orada yalnız kendi makalelerin), ama onaysız yayını kendiliğinden getirmez.
 - **Site raporu:** Yalnız okuma izni vardır ve yalnız site yöneticisi hesaplarında işler. Otomatik pilot anahtarlarında hiç yoktur. Ayrıntı: [rapor.md](rapor.md).
-- **Silme:** Silme işlemleri geri alınabilir (arşivleme). Kalıcı silme yalnız sitede yapılır.
+- **Silme:** Silme işlemleri geri alınabilir (arşivleme, makalede çöp kutusu). Tek istisna makalenin `delete_draft` işlemidir: taslak kopyasını kalıcı siler. Kalıcı silme yalnız sitede yapılır.
 - **Otomatik pilot anahtarları:** Bu anahtarlar ayrıca kısıtlıdır. Belgelerde "otomatik pilot" diye geçen kurallar normal kullanıcı anahtarına uygulanmaz.
 
 ## Sık sorunlar

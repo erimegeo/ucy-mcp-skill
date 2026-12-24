@@ -59,21 +59,45 @@ Araç hataları `HTTP <durum> <KOD>: <ileti>` biçiminde gelir. Güncel liste: h
 | `ROLE_REQUIRED` (403) | Ansiklopedi `check_record`: sitede admin ya da editör rolü gerekir |
 | `REVISION_AHEAD` (409) | Ansiklopedi `check_record`: `revision_number` sayfanın güncel sürümünden büyük |
 | `DATE_INVALID` (400) | Rapor `date`: `YYYY-AA-GG`, bugün ya da son 365 gün içinde |
-| `TITLE_REQUIRED`, `TITLE_TOO_LONG` (400) | Başlık boş ya da uzun (Starship 120, haber 200) |
-| `EXCERPT_REQUIRED`, `EXCERPT_TOO_LONG` (400) | Haber özeti boş ya da 300 karakterden uzun |
-| `CONTENT_EMPTY`, `CONTENT_TOO_LONG` (400) | İçerik boş ya da sınırı aşıyor (Starship görünen 400 / saklanan 2000; haber 60.000) |
-| `CATEGORY_INVALID` (400) | Haber kategorisi 16 kategoriden biri değil |
+| `TITLE_REQUIRED`, `TITLE_TOO_LONG` (400) | Başlık boş ya da uzun (Starship 120, haber 200, makale 500) |
+| `EXCERPT_REQUIRED`, `EXCERPT_TOO_LONG` (400) | Özet boş ya da uzun (haber 300, makale 400) |
+| `CONTENT_EMPTY`, `CONTENT_TOO_LONG` (400) | İçerik boş ya da sınırı aşıyor (Starship görünen 400 / saklanan 2000; haber 60.000; makale 200.000) |
+| `CATEGORY_INVALID` (400) | Haber kategorisi 16 kategoriden biri değil; makalede kategori kodu geçersiz (`options`) |
 | `SOURCES_REQUIRED`, `SOURCES_INVALID` (400) | Haber kaynakları eksik ya da geçersiz; 1–10 https kaynak |
 | `SOURCE_REQUIRED` (400) | Starship `source_url` verilmemiş |
 | `SOURCE_INVALID` (400) | Kaynak geçerli bir https adresi değil |
 | `SOURCE_NOT_IN_CONTENT` (400) | Starship kaynak adresi içerikte bağlantı olarak yok |
 | `HOST_NOT_ALLOWED` (400) | Bir bağlantı izin verilen sitelerden değil ya da https değil |
 | `NO_CHANGES` (400) | Haber `update`: değişecek alan yok |
-| `IMAGES_INVALID` (400) | `images` liste değil ya da 10'dan çok görsel |
+| `IMAGES_INVALID` (400) | `images` liste değil ya da çok görsel (haber 10, makale 20) |
+
+## Makale
+
+| Kod | Anlamı | Ne yap |
+|---|---|---|
+| `VERSION_REQUIRED` (400) | `content` değişiyor ama `version` yok | `get` ile oku, `version`'ı ver |
+| `STALE_VERSION` (409) | Makale sen okuduktan sonra değişmiş | Yeniden `get` et, değişikliği yeni hâline uygula |
+| `ARTICLE_LOCKED` (409) | Makaleyi başka bir yazar düzenliyor | Bekle; kullanıcıya kimin düzenlediğini söyle |
+| `ARTICLE_OPEN_IN_EDITOR` (409) | Makale kullanıcının kendi editör sekmesinde açık | Sekmeyi kapatmasını iste, ~2 dakika sonra dene |
+| `ARTICLE_SUSPENDED` (423) | Yönetici makaleyi durdurmuş | Yazılamaz; kullanıcıya söyle |
+| `ARTICLE_DELETED` (409) | Makale çöp kutusunda | İstenirse `restore` |
+| `TERMS_REQUIRED` (400) | Gönderim koşulları onaylanmamış | İletideki metni kullanıcıya göster; onaylarsa `accept_terms: true` |
+| `ALREADY_IN_REVIEW` (409) | Zaten incelemede | Bir şey yapma |
+| `CONTENT_REQUIRED`, `CATEGORY_REQUIRED` (400) | `submit`: içerik ya da kategori boş | Tamamla |
+| `NO_DRAFT_COPY` (400, 409) | Yayındaki makalenin taslak kopyası yok | Önce `update` |
+| `DRAFT_COPY_EXISTS` (409) | `unpublish`: taslak kopyası duruyor | Kullanıcıya sor: `submit` mi, `delete_draft` mı |
+| `NOT_PUBLISHED`, `NOT_DELETED` (409) | Makale yayında / çöp kutusunda değil | Durumu `get` ile oku |
+| `REFERENCE_INVALID` (400) | Kaynağın türü ya da alanı geçersiz | İletideki alanı düzelt; türler `options`'ta |
+| `TAGS_INVALID` (400) | Etiket listesi geçersiz | En çok 30, virgülsüz |
+| `AUTHOR_NOT_FOUND` (400) | Kullanıcı adı yok | Adı kullanıcıya doğrulat |
+| `NOTHING_TO_UPDATE` (400) | Değişecek alan verilmemiş | — |
+| `SAVE_FAILED` (500) | Kayıt tamamlanamadı | `get` ile bak, gerekirse yeniden dene |
+
+Dosya gönderme bağlantısı (`upload_url`) JSON döner: `UPLOAD_LINK_INVALID` (401; süresi dolmuş, aynı `id` ile yenisini iste), `FILE_REQUIRED` (400; gövde boş), `IMAGE_TYPE_INVALID` (400), `IMAGE_TOO_LARGE` (50 MB), `LENGTH_REQUIRED` (411; `curl --data-binary @dosya` kullan), `UPLOAD_FAILED` (500; yeniden dene).
 
 ## Görsel
 
-Haber ve Starship'te görsel hatası işlemi durdurmaz: kayıt görselsiz yapılır, yanıtta `image: "skipped"` ve `image_error` gelir. Ansiklopedi `upload_image`'da ise hata olarak döner.
+Haber, makale ve Starship'te görsel hatası işlemi durdurmaz: kayıt görselsiz yapılır, yanıtta `image: "skipped"` ve `image_error` gelir. Ansiklopedi `upload_image`'da ise hata olarak döner.
 
 | Kod | Anlamı | Ne yap |
 |---|---|---|
@@ -83,8 +107,8 @@ Haber ve Starship'te görsel hatası işlemi durdurmaz: kayıt görselsiz yapıl
 | `IMAGE_TYPE_INVALID` | Desteklenmeyen biçim (ör. SVG, HTML sayfası) | JPEG, PNG, WebP, GIF ya da AVIF dosyasının kendisini ver |
 | `IMAGE_TIMEOUT` | İndirme zamanında bitmedi (haber görsel adımı ~60 sn) | Daha küçük dosya ver ya da sonra `update` ile ekle |
 | `IMAGE_PROCESS_FAILED`, `IMAGE_REJECTED` | Görsel işlenemedi ya da kabul edilmedi | Başka görsel dene |
-| `IMAGE_NOT_PLACED` | Haber `images`: görselin içerikte yer tutucusu (`<p>{{gorsel:N}}</p>`) yok | Yer tutucuyu ekle |
-| `IMAGE_SOURCE_INVALID` | Görselin kaynak sayfası adresi geçersiz | https sayfa adresi ver |
+| `IMAGE_NOT_PLACED` | `images`: görselin içerikte yer tutucusu (`<p>{{gorsel:N}}</p>`) yok | Yer tutucuyu ekle |
+| `IMAGE_SOURCE_INVALID` | Görselin kaynak sayfası adresi geçersiz; makalede dış görselde hiç verilmemiş | https sayfa adresi ver |
 
 Not: Haberde hareketli GIF durağan görsele dönüşür (yalnız ilk kare kalır). Animasyon önemliyse görsel yerine metinde kaynağa bağlantı ver ve açıklamaya "animasyon" yazma.
 
