@@ -7,7 +7,7 @@ Bu adımları **kullanıcı** yapar; ajan yalnız yol gösterir. Ajan hesap açm
 ## Ön koşullar
 
 - **Kimlik doğrulama:** Hesabın kimliği doğrulanmış olmalı: https://uzaycaginda.org/hesap-dogrula
-- **MCP erişimi:** Kullanıcı https://uzaycaginda.org/hesap/duzenle#mcp adresinden başvurur: istediği erişimleri (her türde Oku, Oluştur, Düzenle, Sil ayrı) seçer ve ne için kullanacağını yazar. Yöneticiler onaylayınca e-posta ve site bildirimi gelir.
+- **MCP erişimi:** Kullanıcı https://uzaycaginda.org/hesap/duzenle#mcp adresinde **Başvuru oluştur** düğmesiyle başvurur: ne paylaşmak istediğini (ansiklopedi, makale, haber, Starship) seçer, nasıl kullanacağını yazar ve koşulları kabul eder. Silme izni istenemez. Yöneticiler onaylayınca e-posta ve site bildirimi gelir.
 - **İki adımlı doğrulama:** Hesapta açık olmalı. Kapalıysa "Yeni bağlantı" düğmesi kapalıdır; önce **Güvenlik** bölümünden açılır. OAuth onayı da ikinci faktör ister.
 - **Hesap durumu:** Hesap askıda olmamalı.
 - **İçeriğe göre ek yetki:** Haber yazmak için hesabın sitede haber paylaşma yetkisi, Starship paylaşmak için Starship paylaşma yetkisi gerekir. MCP, sitenin kullanıcıya tanıdığından fazlasını yaptırmaz.
@@ -89,8 +89,9 @@ Yönetici her kişiye içerik türü başına işlem izinleri verir. Bir araç, 
 | Makale (`makale`) | `list`, `get`, `options` | `create`, `upload_image` | `update`, `submit`, `set_authors`, `leave` | `delete_draft`, `unpublish`, `delete`, `restore` |
 | Site raporu (`rapor`) | `summary` ve bölüm işlemleri | – | – | – |
 
-- **Onaysız yayın:** Her tür için ayrı bir izindir. Yoksa içerik taslak ya da onay bekleyen olarak kaydedilir; ayrıntı her aracın referansında. Makalede bu izin yoktur: yayına her zaman sitede bir editör alır.
-- **Tam yetki:** Yalnız site yöneticisi hesaplarına verilir. Tüm işlemleri ve başkasının içeriği üzerinde işlem yapmayı açar (makale hariç: orada yalnız kendi makalelerin), ama onaysız yayını kendiliğinden getirmez.
+- **Doğrudan paylaşım:** Her tür için ayrı bir izindir ve herkeste kapalı başlar. Yoksa içerik taslak kalır, kullanıcı sitede kendisi paylaşır. Makalede bu izin editöre gönderme demektir; yayına her zaman sitede bir editör alır. Kullanıcı bunu erişim açıldıktan 30 gün sonra ve en az 2. güven seviyesinde aynı sayfadan isteyebilir.
+- **Günlük kota:** Her türde bir günde oluşturulan ya da düzenlenen farklı içerik sayısı; 1 ile başlar, site ekibi içeriklerin kalitesine göre artırır. Kullanıcı bugünkü durumunu aynı sayfadaki **Günlük kotanız** kartında görür.
+- **Tam yetki:** Yalnız site yöneticisi hesaplarına verilir. Tüm işlemleri ve başkasının içeriği üzerinde işlem yapmayı açar (makale hariç: orada yalnız kendi makalelerin), ama doğrudan paylaşımı kendiliğinden getirmez.
 - **Site raporu:** Yalnız okuma izni vardır ve yalnız site yöneticisi hesaplarında işler. Otomatik pilot anahtarlarında hiç yoktur. Ayrıntı: [rapor.md](rapor.md).
 - **Silme:** Silme işlemleri geri alınabilir (arşivleme, makalede çöp kutusu). Tek istisna makalenin `delete_draft` işlemidir: taslak kopyasını kalıcı siler. Kalıcı silme yalnız sitede yapılır.
 - **Otomatik pilot anahtarları:** Bu anahtarlar ayrıca kısıtlıdır. Belgelerde "otomatik pilot" diye geçen kurallar normal kullanıcı anahtarına uygulanmaz.

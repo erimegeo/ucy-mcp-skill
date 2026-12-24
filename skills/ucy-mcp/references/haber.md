@@ -13,13 +13,13 @@ Güncel belge: https://uzaycaginda.org/dokumanlar/haber-mcp.md
 | Oku, Oluştur, Düzenle | `format` | İçerik HTML biçimlerinin kısa rehberi (tablo, formül, grafik dahil). |
 | Düzenle | `update` | Var olan haberi değiştirir. Verilmeyen alan değişmez. |
 | Sil | `archive` | Yayındaki haberi arşivler; sitede görünmez olur. Geri alınabilir. Alan: `id`. |
-| Sil | `restore` | Arşivdeki haberi yeniden yayınlar. "Onaysız yayın" ister. Alan: `id`. |
+| Sil | `restore` | Arşivdeki haberi yeniden yayınlar. "Doğrudan paylaşım" ister. Alan: `id`. |
 
 - **`list` yanıtı:** Her satırda `id`, `title`, `slug`, `status`, `category`, `excerpt`, `published_at`, `created_at`, `mine` (senin haberin mi) ve `url` gelir.
 - **Ön koşul:** Hesabın sitede haber yazma yetkisi olmalı; yoksa `NO_NEWS_PERMISSION` (403).
-- **Onaysız yayın: Haber:**
+- **Doğrudan paylaşım: Haber:**
   - Bu izin varsa `create` haberi hemen yayınlar (`status: "published"`).
-  - Yoksa haber taslak olur (`status: "draft"`) ve bir editör ya da yönetici panelden yayınlar.
+  - Yoksa haber taslak olur (`status: "draft"`) ve kullanıcı onu https://uzaycaginda.org/paylasimlarim?bolum=haber sayfasında okuyup kendisi yayınlar.
   - İzinsiz `restore` `PUBLISH_NOT_ALLOWED` (403) döner.
 - **Başkasının haberi:** Yalnız tam yetkiyle düzenlenebilir; yoksa `NOT_AUTHOR`.
 - **İncelemedeki haber:** Düzenlenemez (`ON_HOLD`).
@@ -107,7 +107,7 @@ Uzun ve görselle desteklenebilen haberlerde kullan. Kısa haberde 0–2, uzun v
 
 - **Alanlar:** `id` zorunlu; `title`, `excerpt`, `content`, `category`, `sources` ve `images`. Verilmeyen alan değişmez.
 - **Değişmeyen:** Adres değişmez.
-- **Yayındaki haber:** "Onaysız yayın: Haber" izni yoksa değiştirilemez (`PUBLISH_NOT_ALLOWED`); kullanıcı sitede düzenler.
+- **Yayındaki haber:** "Doğrudan paylaşım: Haber" izni yoksa değiştirilemez (`PUBLISH_NOT_ALLOWED`); kullanıcı sitede düzenler.
 - **Değişiklik yoksa:** Hiçbir alan verilmezse `NO_CHANGES` döner.
 - **İçerik görselleri:**
   - `images` yalnız `content` ile birlikte işe yarar; yeni `content` içindeki yer tutuculara yerleşir.
@@ -142,7 +142,7 @@ Uzun ve görselle desteklenebilen haberlerde kullan. Kısa haberde 0–2, uzun v
 
 ## Sık durumlar
 
-- **`create` taslak oluşturdu:** Hesapta "Onaysız yayın: Haber" izni yok. Taslağı bir editör ya da yönetici yayınlar; kullanıcıya bunu söyle.
+- **`create` taslak oluşturdu:** Hesapta "Doğrudan paylaşım: Haber" izni yok. Taslağı kullanıcı sitede kendisi yayınlar; `next_step`'teki adresi ona ver.
 - **`ON_HOLD`:** Haber incelemede. İnceleme bitene kadar bekle.
 - **`SOURCES_INVALID`:** Bir kaynak adresi geçersiz ya da https değil. Adresi düzelt.
 - **Görsel `skipped`:** Görsel eklenmedi. `image_error` kodunu kullanıcıya bildir. İçerik görseli başka bir doğrudan dosya adresiyle `update`'te yeniden denenebilir; kapak da.

@@ -8,19 +8,19 @@ Starship anlık akışı (`/starship/anlik`), SpaceX Starship programıyla ilgil
 
 | İzin | İşlem | Ne yapar |
 |---|---|---|
-| Oku | `list` | Yayındaki en yeni güncellemeler ve kendi onay bekleyenlerin. Alan: `limit` (1–50, varsayılan 20). |
+| Oku | `list` | Yayındaki en yeni güncellemeler ve kendi taslakların. Alan: `limit` (1–50, varsayılan 20). |
 | Oluştur | `create` | Yeni güncelleme. |
 | Oluştur, Düzenle | `upload_image` | Bilgisayardaki görsel için yükleme bağlantısı; dönen `url` `image_url`'e yazılır, `create`'te aynı `id` verilir. |
 | Düzenle | `update` | Başlığı, içeriği ya da kaynağı değiştirir. Alanlar: `id` zorunlu; `title`, `content`, `source_url`, `image_url`, `image_source_url`, `remove_image` (verilmeyen değişmez). |
 | Sil | `delete` | Arşivler: geri alınabilir, sitede görünmez olur, Discord mesajı silinir. Alan: `id`. |
-| Sil | `restore` | Arşivdekini geri getirir: onaysız yayın varsa yayınlanır, yoksa onaya düşer. Alan: `id`. |
+| Sil | `restore` | Arşivdekini geri getirir: doğrudan paylaşım izni varsa yayınlanır, yoksa taslağa döner. Alan: `id`. |
 
 - **`list` yanıtı:** Her satırda `id`, `title`, `text` (görünen metin), `links`, `source_url`, `status`, `created_at` ve `author_username` gelir.
 - **Ön koşul:** Hesabın Starship paylaşma yetkisi olmalı; yoksa `NO_STARSHIP_PERMISSION`.
-- **Onaysız yayın:**
+- **Doğrudan paylaşım:**
   - Bu izin varsa güncelleme hemen yayınlanır.
-  - Yoksa onay kuyruğuna (`pending`) düşer; yayındaki güncelleme de değiştirilemez (`PUBLISH_NOT_ALLOWED`).
-  - Yanıtta `id`, `status` ve `url` gelir.
+  - Yoksa taslak (`draft`) kalır: kullanıcı https://uzaycaginda.org/starship/anlik sayfasının başındaki **Taslaklarınız** bölümünden okuyup yayınlar. Yayındaki güncelleme de değiştirilemez (`PUBLISH_NOT_ALLOWED`).
+  - Yanıtta `id`, `status`, `url` ve taslakta `next_step` gelir.
 - **Başkasının güncellemesi:** Yalnız tam yetkiyle işlenebilir.
 - **Yayındakini düzenleme:** Yayındaki bir güncelleme düzenlenince Discord'daki eski mesaj silinir ve güncel hâliyle yeniden gönderilir.
 

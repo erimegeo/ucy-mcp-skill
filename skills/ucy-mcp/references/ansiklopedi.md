@@ -19,9 +19,9 @@ UCY ansiklopedisi ortak yazılan, kaynaklı ve Türkçe bir uzay ansiklopedisidi
 | Düzenle | `update` | Var olan sayfayı yeni revizyonla değiştirir. |
 | Düzenle | `check_record` | Doğrulama sonucunu kaydeder, içeriğe dokunmaz. Sitede admin ya da editör rolü gerekir. Günlük yazma sınırına sayılmaz. |
 | Sil | `archive` | Sayfayı arşive alır (geri alınabilir). Alan: `page_id`. Sitede admin ya da editör rolü de gerekir. |
-| Sil | `unarchive` | Arşivdeki sayfayı yeniden yayına alır. "Onaysız yayın" izni ve sitede admin ya da editör rolü gerekir. Alan: `page_id`. |
+| Sil | `unarchive` | Arşivdeki sayfayı yeniden yayına alır. "Doğrudan paylaşım" izni ve sitede admin ya da editör rolü gerekir. Alan: `page_id`. |
 
-**Onaysız yayın** ansiklopedi için ayrı bir izindir:
+**Doğrudan paylaşım** ansiklopedi için ayrı bir izindir:
 - Yoksa `create` `status: "publish"` ile `PUBLISH_NOT_ALLOWED` (403) döner. `status` verilmezse ya da `"draft"` ise sayfa taslak olarak oluşur.
 - Yoksa yayındaki sayfaya `update` de reddedilir, ama `status: "draft"` ile o sayfa için **kişisel taslak** kaydedilebilir. Kişisel taslak, kullanıcının o sayfa için kaydettiği ve yalnız kendisinin gördüğü değişiklik önerisidir. Yayındaki metni değiştirmez; kullanıcı sitede düzenleme ekranında devam edebilir.
 
@@ -54,7 +54,7 @@ Bu sayfada kaydettiğin kişisel taslak varsa `my_draft` olarak gelir.
 | `custom_categories` | hayır | Listede olmayan alt kategoriler: `[{ "name": "…", "parent_id": "üst sistem kategorisinin kimliği" }]`. |
 | `featured_image_url` | hayır | Kapak: `upload_image` (`purpose: "cover"`) ile yüklenmiş adres. |
 | `featured_image_source` | kapak varsa evet | `{ "sourceName": "NASA · Kamu malı", "sourceDescription": "…", "sourceLink": "https://…" }`. `sourceName` zorunlu ve boş olamaz (≤500); `sourceDescription` (≤500) ve `sourceLink` (https, ≤500) isteğe bağlı. |
-| `status` | hayır | `draft` (varsayılan) ya da `publish` (onaysız yayın ister). |
+| `status` | hayır | `draft` (varsayılan) ya da `publish` (doğrudan paylaşım ister). |
 | `edit_summary` | yayında evet | Kısa düzenleme özeti, ör. "Yeni madde: Kármán çizgisi". |
 
 **`article_type` değerleri:**
@@ -101,7 +101,7 @@ Doğru düzenleme sırası:
    - Yeni kaynak gerekiyorsa `references` listesinin sonuna ekle. Numarası mevcut en büyük numaradan bir fazla olsun. `id`'si şu anki milisaniye zaman damgası olsun ve mevcutlardan farklı olsun.
    - Var olan numaraları değiştirme. Yeni rozet metinde erken bir yerde geçse de sıra bozulabilir; bunu kabul et.
 5. `update` ile `id`, `base_revision_number` (= okuduğun `revision_number`), alanlar ve kısa bir `edit_summary` gönder.
-   - **Yayındaki sayfa:** `status` vermezsen ya da `"publish"` verirsen değişiklik anında yayına çıkar; bunun için onaysız yayın izni gerekir. `"draft"` verirsen kişisel taslak olur.
+   - **Yayındaki sayfa:** `status` vermezsen ya da `"publish"` verirsen değişiklik anında yayına çıkar; bunun için doğrudan paylaşım izni gerekir. `"draft"` verirsen kişisel taslak olur.
    - **Taslak sayfa:** `status` verilmezse taslak kalır.
 6. 409 `REVISION_CONFLICT` gelirse sayfa arada değişmiştir. Yeniden `get` et, değişikliğini güncel hâle uygula ve tekrar dene. Başkasının değişikliğini ezme.
 
@@ -193,10 +193,10 @@ Bir maddeyi doğrularken:
 
 ## Sık durumlar
 
-- **`PUBLISH_NOT_ALLOWED`:** Onaysız yayın izni yok. `status: "draft"` ile tekrar dene; yayındaki sayfada kişisel taslak kaydedilir. Kullanıcıya editör onayı gerektiğini söyle.
+- **`PUBLISH_NOT_ALLOWED`:** Doğrudan paylaşım izni yok. `status: "draft"` ile tekrar dene; yayındaki sayfada kişisel taslak kaydedilir. Taslağı kullanıcı düzenleme ekranında okuyup kendisi yayınlar; `next_step`'teki adresi ona ver.
 - **409 `REVISION_CONFLICT`:** Sayfa arada değişti. `get` ile güncel `revision_number` değerini al ve yeniden dene.
 - **`BASE_REVISION_REQUIRED`:** `update`'te `base_revision_number` verilmemiş.
-- **`create` yayın yerine taslak oluşturdu:** `status` verilmedi. Yayın için `status: "publish"` ver; bunun için onaysız yayın izni gerekir.
+- **`create` yayın yerine taslak oluşturdu:** `status` verilmedi. Yayın için `status: "publish"` ver; bunun için doğrudan paylaşım izni gerekir.
 - **Araç listede yok:** Anahtarda ansiklopedi izni yok.
 - **`check_record` `ROLE_REQUIRED`:** Doğrulama kaydı yalnız sitede admin ya da editör rolüyle yazılır.
 - **`check_record` `REVISION_AHEAD`:** `revision_number` sayfanın güncel sürümünden büyük; `get` ile güncel değeri al.

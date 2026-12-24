@@ -33,7 +33,7 @@ Araç hataları `HTTP <durum> <KOD>: <ileti>` biçiminde gelir. Güncel liste: h
 | `ACTION_NOT_ALLOWED` (403) | Anahtarın bu işlem için izni yok (şemadaki `action` listesine bak) |
 | `NO_STARSHIP_PERMISSION` (403) | Hesabın Starship paylaşma yetkisi yok |
 | `NO_NEWS_PERMISSION` (403) | Hesabın haber yazma yetkisi yok |
-| `PUBLISH_NOT_ALLOWED` (403) | İşlem yayına alacak ya da yayındaki içeriği değiştirecek ama "Onaysız yayın" izni yok. Ansiklopedide `status: "draft"` ile taslak kaydedilebilir |
+| `PUBLISH_NOT_ALLOWED` (403) | İşlem yayına alacak, editöre gönderecek ya da yayındaki içeriği değiştirecek ama "Doğrudan paylaşım" izni yok. Dolanma: kullanıcı taslağı sitede kendisi paylaşır. Ansiklopedide `status: "draft"` ile taslak kaydedilebilir |
 | `NOT_AUTHOR` (403) | Kayıt sana ait değil, tam yetki de yok |
 | `ON_HOLD` (403) | Haber incelemede, düzenlenemez |
 
@@ -124,7 +124,8 @@ Not: Haberde hareketli GIF durağan görsele dönüşür (yalnız ilk kare kalı
 | Kod | Anlamı |
 |---|---|
 | `RATE_LIMITED` (429) | Hız sınırı; `Retry-After` kadar bekle |
-| `DAILY_CAP` (429) | Günlük yazma sınırı doldu; ertesi güne kadar yazma yapılamaz |
+| `DAILY_QUOTA` (429) | Bu türdeki günlük içerik kotası doldu; aynı içeriği düzeltmek sürdürülebilir, yeni içerik ertesi güne kalır |
+| `DAILY_CAP` (429) | Günlük işlem sınırı doldu; ertesi güne kadar yazma yapılamaz |
 | `TEMPORARY_ERROR` (503) | Geçici hata; biraz sonra tekrar dene |
 | `INTERNAL_ERROR` (500) | Beklenmeyen hata; bir kez tekrar dene, sürerse kullanıcıya bildir |
 

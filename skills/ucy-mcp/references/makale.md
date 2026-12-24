@@ -2,7 +2,7 @@
 
 Güncel belge: https://uzaycaginda.org/dokumanlar/makale-mcp.md
 
-Sitedeki makale editörünün karşılığıdır: kullanıcı editörde ne yapabiliyorsa bu araçla da yapılır. Tek farkı yayındır: araç **yayınlayamaz ve zamanlayamaz**. Makale taslak olarak yazılır, `submit` ile editöre gider ve editör onayından geçer; onaydan sonrası aşağıda (Yayın akışı).
+Sitedeki makale editörünün karşılığıdır: kullanıcı editörde ne yapabiliyorsa bu araçla da yapılır. Tek farkı yayındır: araç **yayınlayamaz ve zamanlayamaz**. Makale taslak olarak yazılır; kullanıcı onu sitede okuyup editöre kendisi gönderir ve makale editör onayından geçer; onaydan sonrası aşağıda (Yayın akışı).
 
 **Haber mi, makale mi?** Güncel bir olayı kısa ve kaynaklı duyuran yazı haberdir (`haber`). Bir konuyu derinlemesine anlatan, eğitici, tarihî ya da analiz türü uzun yazı makaledir. Bir kavramın ya da kurumun tarafsız başvuru maddesi ise ansiklopediye gider (`ansiklopedi`).
 
@@ -17,7 +17,7 @@ Sitedeki makale editörünün karşılığıdır: kullanıcı editörde ne yapab
 | Oluştur | `create` | Yeni makaleyi taslak olarak kaydeder. Yalnız `title` zorunlu. |
 | Oluştur, Düzenle | `upload_image` | Bilgisayardaki görseli yüklemek için 15 dakikalık bağlantı verir. Yeni makale oluşturma izni, var olan makale düzenleme izni ister. |
 | Düzenle | `update` | Verilen alanları değiştirir, diğerlerine dokunmaz. |
-| Düzenle | `submit` | Makaleyi editör incelemesine gönderir. |
+| Düzenle | `submit` | Makaleyi editör incelemesine gönderir. "Doğrudan paylaşım: Makale" izni ister; yoksa `PUBLISH_NOT_ALLOWED`, kullanıcı `edit_url`'den kendisi gönderir. |
 | Düzenle | `set_authors` | Ortak yazar ekler, çıkarır (`add_authors`, `remove_authors`: kullanıcı adları). Yalnız ana yazar ya da makalenin editörü yapabilir. |
 | Düzenle | `leave` | Seni ortak yazarlıktan çıkarır. Ana yazar çıkamaz. |
 | Sil | `delete_draft` | Yayındaki makalenin taslak kopyasını **kalıcı** siler; yayındaki hâli kalır. |
@@ -32,9 +32,9 @@ Yalnız kullanıcının **yazarı olduğu** makaleler değiştirilebilir. "Tam y
 | `status` | Anlamı | `update` nereye yazar |
 |---|---|---|
 | `draft` | Taslak | Makaleye |
-| `review` | Editör incelemesinde | Makaleye |
+| `review` | Editör incelemesinde | Makaleye, yalnız "Doğrudan paylaşım: Makale" izniyle |
 | `revision` | Editör düzeltme istedi ya da yayındaki makalenin yeni hâli inceleniyor | Makaleye |
-| `ready` | Onaylı, yayınlanmayı ya da zamanını bekliyor | Makaleye, ama onay ve zamanlama düşer; önce kullanıcıya sor |
+| `ready` | Onaylı, yayınlanmayı ya da zamanını bekliyor | Makaleye, yalnız "Doğrudan paylaşım: Makale" izniyle; onay ve zamanlama düşer; önce kullanıcıya sor |
 | `published` | Yayında | Ayrı **taslak kopyasına** (`saved_to: "draft_copy"`); okurların gördüğü değişmez |
 | `suspended`, `on_hold` | Yönetici durdurmuş | Yazılamaz (`ARTICLE_SUSPENDED`) |
 | `deleted` | Çöp kutusunda | Önce `restore` |
@@ -42,11 +42,11 @@ Yalnız kullanıcının **yazarı olduğu** makaleler değiştirilebilir. "Tam y
 ## Yayın akışı
 
 1. `create` taslak açar.
-2. `submit` editöre gönderir. `on_approval` zorunludur ve kararı kullanıcı verir:
+2. Kullanıcı makaleyi `edit_url`'de okuyup editöre kendisi gönderir. "Doğrudan paylaşım: Makale" izni varsa `submit` de gönderir; `on_approval` zorunludur ve kararı kullanıcı verir:
    - `"publish"`: editör onayladığı anda yayına girer.
    - `"wait"`: onaylı (`ready`) bekler, kullanıcıya bildirim gider, **kendiliğinden yayınlanmaz**.
 3. `"wait"` seçildiyse onaydan sonra kullanıcı https://uzaycaginda.org/paylasimlarim?durum=onaylanan sayfasına girip kendisi yayınlar ya da gün ve saat (Türkiye saati) vererek zamanlar; zamanı aynı yerden değiştirir. **Zamanlama yalnız bu yolla yapılır.** "Cuma 20.00'de yayınla" diyen kullanıcıya bunu anlat ve `"wait"` ile gönder.
-4. Editör düzeltme isterse durum `revision` olur; `get` `editor_notes` verir. Düzelt, yeniden `submit` et (seçim yeniden sorulur).
+4. Editör düzeltme isterse durum `revision` olur; `get` `editor_notes` verir. Düzelt; yeniden göndermeyi kullanıcı (izin varsa `submit`) yapar.
 5. Onaylı makalede içerik, kapak ya da kaynak değişirse onay ve zamanlama düşer, makale yeniden editöre gider.
 
 `get` ve `list` kendi makalelerinde `on_approval`, onaylılarda `scheduled_at` ve `next_step` verir.
@@ -60,7 +60,7 @@ Yalnız kullanıcının **yazarı olduğu** makaleler değiştirilebilir. "Tam y
 5. **Görselleri hazırla** (aşağıda). Yerel dosya varsa önce hepsini yükle.
 6. **`create` çağır.** Yanıttaki `cover` ve `images` listesinde `skipped` var mı bak; `warnings` geldiyse düzelt.
 7. **Kullanıcıya göster:** `edit_url` ile taslağı sitede açıp okuyabilir. Yayında olmadığını açıkça söyle.
-8. **Göndermeyi kullanıcı isterse** `submit` (aşağıda).
+8. **Göndermeyi kullanıcı yapar:** `edit_url`'de okuyup editöre gönderir. Doğrudan paylaşım izni varsa ve isterse `submit` (aşağıda).
 
 ## Alanlar
 
@@ -144,6 +144,7 @@ Alınamayan görsel makaleyi engellemez: yer tutucusu silinir, yanıtta `image: 
 
 ## `submit`
 
+- "Doğrudan paylaşım: Makale" izni ister; yoksa 403 `PUBLISH_NOT_ALLOWED` döner ve kullanıcı sitede kendisi gönderir.
 - Kullanıcı açıkça istemeden çağırma. "Makale yaz" isteği taslağı kapsar, göndermeyi kapsamaz.
 - Başlık, özet, içerik ve kategori dolu olmalıdır.
 - **Gönderim koşulları:** ilk gönderimde `TERMS_REQUIRED` döner ve koşulların metni iletidedir. Metni kullanıcıya **olduğu gibi** göster. Kullanıcı kendi ağzından onaylarsa `accept_terms: true` ile yeniden çağır; onun yerine onaylama. Koşullar içeriğin nasıl üretildiğiyle ilgili maddeler de içerir: metni sen yazdıysan bunu kullanıcıya hatırlat, kararı o versin.

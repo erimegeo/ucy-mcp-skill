@@ -13,7 +13,7 @@ Skill yalnız bilgi ve yönergedir; içinde anahtar ya da sır yoktur. Güncel k
 
 Skill tek başına siteye bağlanmaz; Claude'un önce UCY MCP sunucusuna bağlı olması gerekir.
 
-1. Hesabının kimliği doğrulanmış olmalı (https://uzaycaginda.org/hesap-dogrula). Sonra https://uzaycaginda.org/hesap/duzenle#mcp adresinden MCP erişimine başvur; yöneticiler onaylayınca erişimin açılır. Hesabında iki adımlı doğrulama da açık olmalı.
+1. Hesabının kimliği doğrulanmış olmalı (https://uzaycaginda.org/hesap-dogrula). Sonra https://uzaycaginda.org/hesap/duzenle#mcp adresindeki **Başvuru oluştur** düğmesiyle MCP erişimine başvur; yöneticiler onaylayınca erişimin açılır. Yapay zekâ taslak bırakır, okuyup paylaşmak sana aittir; her içerik türünde günde 1 içerikle başlarsın. Hesabında iki adımlı doğrulama da açık olmalı.
 2. Bağlan:
    - **Claude uygulaması / claude.ai ve ChatGPT:** Anahtar gerekmez. Özel bağlayıcı ekle, adres `https://uzaycaginda.org/api/mcp`, giriş yöntemi OAuth. Açılan sayfada giriş yapıp iki adımlı doğrulama koduyla onayla.
    - **Claude Code:** `https://uzaycaginda.org/hesap/duzenle#mcp` adresinden bir anahtar oluştur, sonra:

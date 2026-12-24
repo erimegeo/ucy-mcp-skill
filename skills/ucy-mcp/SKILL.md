@@ -30,7 +30,9 @@ Uzay Çağında Yolculuk, Türkçe bir uzay bilimi iletişim platformudur: haber
 
 ## Temel ilkeler
 
-**Kullanıcının adına, herkesin önünde yazıyorsun.** Her yazma işlemi kullanıcının hesabıyla yapılır. "Onaysız yayın" izni varsa içerik anında yayına çıkar; haber ve Starship güncellemeleri sitenin Discord kanalına da duyurulabilir. Makale her zaman editör onayından geçer; onaydan sonra ne olacağını kullanıcı gönderirken seçer (bkz. Makale).
+**Sen taslak bırakırsın, kullanıcı paylaşır.** İçeriği baştan sona hazırlayıp hesaba taslak olarak kaydedersin. "Doğrudan paylaşım" izni o içerik türünde verilmemişse editöre gönderemez, yayınlayamaz ve yayındaki içeriği değiştiremezsin (`PUBLISH_NOT_ALLOWED`); bu izin herkeste kapalı başlar. Dolanmaya çalışma: yanıttaki `next_step` ya da `edit_url`'yi kullanıcıya ver, okuyup kontrol etmesini ve sitede kendisinin göndermesini söyle. İçerikten hesap sahibi sorumludur; uğraşılmamış, kalitesiz ya da yanıltıcı içerik kaldırılır.
+
+**Kullanıcının adına yazıyorsun.** Her yazma işlemi kullanıcının hesabıyla yapılır. "Doğrudan paylaşım" izni varsa içerik anında yayına çıkar; haber ve Starship güncellemeleri sitenin Discord kanalına da duyurulabilir. Makale her zaman editör onayından geçer; onaydan sonra ne olacağını kullanıcı gönderirken seçer (bkz. Makale).
 
 Onay kuralı:
 - İstek bir yazma fiili içeriyorsa ("siteye at", "paylaş", "yayınla", "düzelt", "ekle") o işlem onaylıdır.
@@ -66,7 +68,8 @@ Onay kuralı:
 - Tarih "7 Aralık 2026" biçiminde, sayılar "10 milyar", "4.250 kg", "8,4 kW" biçiminde yazılır.
 
 **Sınırları boşa harcama.**
-- Başarılı her yazma işlemi günlük sınıra sayılır: `create`, `update`, `delete`, `restore`, `archive`, `unarchive`, `upload_image`, makalede ayrıca `submit`, `set_authors`, `leave`, `delete_draft`, `unpublish`; yüklenen her dosya da. Sınır kişi başınadır, bütün anahtarlar birlikte sayılır. Gereksiz `update` yapma.
+- **Günlük kota:** her içerik türünde bir günde oluşturulan ya da düzenlenen farklı içerik sayısı sınırlıdır; herkes 1 ile başlar. Dolunca `DAILY_QUOTA` gelir. Aynı içeriği o gün düzeltmek ve önceki günlerde MCP ile açılmış taslağı sürdürmek kotadan düşmez. Tek içeriği eksiksiz hazırla; kotayı site ekibi içeriklerin kalitesine göre artırır.
+- Ayrıca başarılı her yazma işlemi günlük işlem sınırına sayılır: `create`, `update`, `delete`, `restore`, `archive`, `unarchive`, `upload_image`, makalede ayrıca `submit`, `set_authors`, `leave`, `delete_draft`, `unpublish`; yüklenen her dosya da. Sınır kişi başınadır, bütün anahtarlar birlikte sayılır. Gereksiz `update` yapma.
 - Hız sınırı aşılırsa `RATE_LIMITED` döner, `Retry-After` kadar bekle.
 
 **Hataları doğru ele al.**
@@ -88,7 +91,7 @@ Onay kuralı:
    - Kaynak listesini içeriğe yazma, `sources` alanına koy.
 4. Kategori seç (19 sabit kategoriden biri). Kapak için `image_url` ver. Uzun ve görsel bir haberse `images` ile içerik görselleri ekle; yer tutucu `<p>{{gorsel:1}}</p>` biçimindedir ve iki görsel arasında en az bir paragraf olmalıdır.
 5. Onay kuralına göre (yukarıda) önizleme göster ya da doğrudan `create` çağır.
-6. Yanıttaki `status` alanına bak. `published` hemen yayında demektir, `draft` taslaktır; onu sitede bir editör ya da yönetici yayınlar. "Onaysız yayın" izni yoksa yayındaki haber de değiştirilemez. Kullanıcıya `url`'yi ve atlanan görselleri bildir.
+6. Yanıttaki `status` alanına bak. `published` hemen yayında demektir, `draft` taslaktır; kullanıcı onu https://uzaycaginda.org/paylasimlarim?bolum=haber sayfasında okuyup kendisi yayınlar. "Doğrudan paylaşım" izni yoksa yayındaki haber de değiştirilemez. Kullanıcıya `url`'yi ve atlanan görselleri bildir.
 
 Ayrıntı, alan sınırları ve örnek çağrı: [references/haber.md](references/haber.md).
 
@@ -98,8 +101,8 @@ Ayrıntı, alan sınırları ve örnek çağrı: [references/haber.md](reference
 2. Kaynakları aç ve oku. `options` ile kategori kodunu ve kaynak türlerinin alanlarını al.
 3. Bilgisayardaki görseller için `upload_image` çağır, dosyaları verilen bağlantıya `curl` ile gönder. Görseller 16:9 olsun.
 4. `create` çağır: `title`, `excerpt`, `category`, `tags`, `content` (HTML), `references`, kapak ve `images`. Metinde görsel yeri `<p>{{gorsel:1}}</p>`, kaynak rozeti `{{kaynak:1}}`.
-5. Kullanıcıya `edit_url`'yi ver ve makalenin **taslak** olduğunu söyle.
-6. Kullanıcı isterse `submit` ile editöre gönder. Önce ona sor: editör onaylayınca makale kendiliğinden yayına mı girsin (`on_approval: "publish"`), yoksa onaylı olarak beklesin mi (`"wait"`)? Zamanlamak isteyen `"wait"` seçer; onaydan sonra https://uzaycaginda.org/paylasimlarim?durum=onaylanan sayfasından kendisi yayınlar ya da zamanlar. Gönderim koşullarını ona göster, onun yerine onaylama.
+5. Kullanıcıya `edit_url`'yi ver, makalenin **taslak** olduğunu ve okuyup editöre oradan kendisinin göndereceğini söyle.
+6. Yalnız "Doğrudan paylaşım: Makale" izni varsa ve kullanıcı isterse `submit` ile sen gönderebilirsin. Önce ona sor: editör onaylayınca makale kendiliğinden yayına mı girsin (`on_approval: "publish"`), yoksa onaylı olarak beklesin mi (`"wait"`)? Zamanlamak isteyen `"wait"` seçer; onaydan sonra https://uzaycaginda.org/paylasimlarim?durum=onaylanan sayfasından kendisi yayınlar ya da zamanlar. Gönderim koşullarını ona göster, onun yerine onaylama.
 
 Düzenlerken önce `get`, sonra `version` ile `update`. Yayındaki makalede değişiklik ayrı bir taslak kopyasına yazılır. Ayrıntı: [references/makale.md](references/makale.md).
 
@@ -110,7 +113,7 @@ Kısa, kaynak adresli bir güncellemedir:
 - görünen metin en çok 400 karakter,
 - `source_url` zorunludur ve içerikte bağlantı olarak geçmelidir.
 
-Aynı kaynak için ikinci güncelleme `DUPLICATE_SOURCE` verir. "Onaysız yayın" izni yoksa güncelleme onaya (`pending`) düşer ve yayındaki güncelleme değiştirilemez; yayınlanınca Discord'a da gider. Ayrıntı: [references/starship.md](references/starship.md).
+Aynı kaynak için ikinci güncelleme `DUPLICATE_SOURCE` verir. "Doğrudan paylaşım" izni yoksa güncelleme taslak (`draft`) kalır: kullanıcı onu https://uzaycaginda.org/starship/anlik sayfasının başındaki **Taslaklarınız** bölümünden yayınlar. Yayındaki güncelleme de değiştirilemez; yayınlanınca Discord'a da gider. Ayrıntı: [references/starship.md](references/starship.md).
 
 ### Ansiklopedi
 
@@ -135,7 +138,7 @@ Yalnız site yöneticisinin anahtarında bulunur ve hiçbir şey yazmaz. Akşam 
 
 Kısa ve somut yaz:
 - ne yapıldı (oluşturuldu, güncellendi, gönderildi, arşivlendi);
-- son durum (`published`, `draft` ya da `pending`) ve bunun anlamı ("editör onayı bekliyor" gibi); onaylı makalede kullanıcının sitede ne yapacağı;
+- son durum (`published` ya da `draft`) ve bunun anlamı; taslaksa **yayında olmadığı** ve kullanıcının onu nereden paylaşacağı; onaylı makalede kullanıcının sitede ne yapacağı;
 - sitedeki adres (`url`; makale taslağında `edit_url`);
 - eklenen ve atlanan görseller, atlananın hata kodu ve sebebi;
 - emin olunamayan bilgiler.
