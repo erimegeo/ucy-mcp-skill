@@ -30,7 +30,7 @@ Araç hataları `HTTP <durum> <KOD>: <ileti>` biçiminde gelir. Güncel liste: h
 
 | Kod | Anlamı |
 |---|---|
-| `ACTION_NOT_ALLOWED` (403) | Anahtarın bu işlem için izni yok (şemadaki `action` listesine bak) |
+| `ACTION_NOT_ALLOWED` (403) | Anahtarın bu işlem için izni yok ya da kullanıcı bu içerik türünü ayarlarından kapatmış (şemadaki `action` listesine bak) |
 | `NO_STARSHIP_PERMISSION` (403) | Hesabın Starship paylaşma yetkisi yok |
 | `NO_NEWS_PERMISSION` (403) | Hesabın haber yazma yetkisi yok |
 | `PUBLISH_NOT_ALLOWED` (403) | İşlem yayına alacak, editöre gönderecek ya da yayındaki içeriği değiştirecek ama "Doğrudan paylaşım" izni yok. Dolanma: kullanıcı taslağı sitede kendisi paylaşır. Ansiklopedide `status: "draft"` ile taslak kaydedilebilir |
@@ -129,4 +129,4 @@ Not: Haberde hareketli GIF durağan görsele dönüşür (yalnız ilk kare kalı
 | `TEMPORARY_ERROR` (503) | Geçici hata; biraz sonra tekrar dene |
 | `INTERNAL_ERROR` (500) | Beklenmeyen hata; bir kez tekrar dene, sürerse kullanıcıya bildir |
 
-Yalnız otomatik pilot anahtarlarında görülenler: `NEWS_DAILY_CAP`, `AUTOPILOT_DISABLED`.
+Yalnız otomatik pilot anahtarlarında görülenler: `NEWS_DAILY_CAP`, `AUTOPILOT_DISABLED`, `AUTOPILOT_OFF_HOURS`.

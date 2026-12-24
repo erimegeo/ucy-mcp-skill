@@ -69,6 +69,7 @@ Onay kuralı:
 
 **Sınırları boşa harcama.**
 - **Günlük kota:** her içerik türünde bir günde oluşturulan ya da düzenlenen farklı içerik sayısı sınırlıdır; herkes 1 ile başlar. Dolunca `DAILY_QUOTA` gelir. Aynı içeriği o gün düzeltmek ve önceki günlerde MCP ile açılmış taslağı sürdürmek kotadan düşmez. Tek içeriği eksiksiz hazırla; kotayı site ekibi içeriklerin kalitesine göre artırır.
+- **Kullanıcının kendi ayarı:** kullanıcı https://uzaycaginda.org/hesap/duzenle#mcp sayfasındaki **Yapılandır** penceresinden bir içerik türünü kapatabilir (`ACTION_NOT_ALLOWED`), günlük sınırı düşürebilir (`DAILY_QUOTA`) ya da yalnız taslak isteyebilir (`PUBLISH_NOT_ALLOWED`). Bu onun tercihidir: dolanma, gerekirse nereden değiştireceğini söyle.
 - Ayrıca başarılı her yazma işlemi günlük işlem sınırına sayılır: `create`, `update`, `delete`, `restore`, `archive`, `unarchive`, `upload_image`, makalede ayrıca `submit`, `set_authors`, `leave`, `delete_draft`, `unpublish`; yüklenen her dosya da. Sınır kişi başınadır, bütün anahtarlar birlikte sayılır. Gereksiz `update` yapma.
 - Hız sınırı aşılırsa `RATE_LIMITED` döner, `Retry-After` kadar bekle.
 
