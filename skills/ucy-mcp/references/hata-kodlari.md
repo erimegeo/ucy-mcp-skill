@@ -19,7 +19,9 @@ Araç hataları `HTTP <durum> <KOD>: <ileti>` biçiminde gelir. Güncel liste: h
 | `REVOKED_TOKEN` (401) | Anahtar iptal edilmiş | Kullanıcı yeni anahtar oluşturur |
 | `AUTH_BLOCKED` (429) | Çok fazla başarısız deneme | `Retry-After` kadar bekle |
 | `BROWSER_REJECTED` (403) | İstek tarayıcıdan geldi | Bağlantıyı istemciden (uygulama, terminal, sunucu) kur |
-| `MCP_ACCESS_DISABLED` (403) | Hesabın MCP erişimi kapalı | Kullanıcı yöneticiye başvurur |
+| `MCP_ACCESS_DISABLED` (403) | Hesabın MCP erişimi kapalı | Kullanıcı https://uzaycaginda.org/hesap/duzenle#mcp adresinden başvurur |
+| `VERIFICATION_REQUIRED` (403) | Hesabın kimliği doğrulanmamış | Kullanıcı https://uzaycaginda.org/hesap-dogrula adresinden doğrular |
+| `BODY_TOO_LARGE` (413) | İstek 1 MB'tan büyük | İçeriği böl |
 | `USER_BANNED` (403) | Hesap askıda | — |
 | `SOURCE_NOT_ALLOWED` (403) | Anahtar belirli ağlarla sınırlı, istek o ağdan gelmiyor | Kullanıcı anahtarı kontrol eder |
 | `TOO_MANY_KEYS` | En çok 10 etkin anahtar | Kullanıcı birini iptal eder |
@@ -31,7 +33,7 @@ Araç hataları `HTTP <durum> <KOD>: <ileti>` biçiminde gelir. Güncel liste: h
 | `ACTION_NOT_ALLOWED` (403) | Anahtarın bu işlem için izni yok (şemadaki `action` listesine bak) |
 | `NO_STARSHIP_PERMISSION` (403) | Hesabın Starship paylaşma yetkisi yok |
 | `NO_NEWS_PERMISSION` (403) | Hesabın haber yazma yetkisi yok |
-| `PUBLISH_NOT_ALLOWED` (403) | İşlem yayına alacak ama "Onaysız yayın" izni yok. Ansiklopedide `status: "draft"` ile taslak kaydedilebilir |
+| `PUBLISH_NOT_ALLOWED` (403) | İşlem yayına alacak ya da yayındaki içeriği değiştirecek ama "Onaysız yayın" izni yok. Ansiklopedide `status: "draft"` ile taslak kaydedilebilir |
 | `NOT_AUTHOR` (403) | Kayıt sana ait değil, tam yetki de yok |
 | `ON_HOLD` (403) | Haber incelemede, düzenlenemez |
 
@@ -56,13 +58,15 @@ Araç hataları `HTTP <durum> <KOD>: <ileti>` biçiminde gelir. Güncel liste: h
 | `PAGE_ID_REQUIRED` (400) | Ansiklopedi `archive` / `unarchive`: `page_id` gerekli |
 | `BASE_REVISION_REQUIRED` (400) | Ansiklopedi `update`: `base_revision_number` gerekli |
 | `QUERY_INVALID` (400) | Ansiklopedi `search`: `query` 2–100 karakter |
+| `COVER_URL_INVALID` (400) | Ansiklopedi kapağı sitenin deposunda değil: önce `upload_image` (`purpose: "cover"`) |
+| `CATEGORY_PARENT_REQUIRED` (400) | Ansiklopedi `custom_categories`: yeni kategoride `parent_id` gerekli |
 | `ROLE_REQUIRED` (403) | Ansiklopedi `check_record`: sitede admin ya da editör rolü gerekir |
 | `REVISION_AHEAD` (409) | Ansiklopedi `check_record`: `revision_number` sayfanın güncel sürümünden büyük |
 | `DATE_INVALID` (400) | Rapor `date`: `YYYY-AA-GG`, bugün ya da son 365 gün içinde |
 | `TITLE_REQUIRED`, `TITLE_TOO_LONG` (400) | Başlık boş ya da uzun (Starship 120, haber 200, makale 500) |
 | `EXCERPT_REQUIRED`, `EXCERPT_TOO_LONG` (400) | Özet boş ya da uzun (haber 300, makale 400) |
 | `CONTENT_EMPTY`, `CONTENT_TOO_LONG` (400) | İçerik boş ya da sınırı aşıyor (Starship görünen 400 / saklanan 2000; haber 60.000; makale 200.000) |
-| `CATEGORY_INVALID` (400) | Haber kategorisi 16 kategoriden biri değil; makalede kategori kodu geçersiz (`options`) |
+| `CATEGORY_INVALID` (400) | Haber kategorisi 19 kategoriden biri değil; makalede kategori kodu geçersiz (`options`) |
 | `SOURCES_REQUIRED`, `SOURCES_INVALID` (400) | Haber kaynakları eksik ya da geçersiz; 1–10 https kaynak |
 | `SOURCE_REQUIRED` (400) | Starship `source_url` verilmemiş |
 | `SOURCE_INVALID` (400) | Kaynak geçerli bir https adresi değil |
@@ -81,6 +85,9 @@ Araç hataları `HTTP <durum> <KOD>: <ileti>` biçiminde gelir. Güncel liste: h
 | `ARTICLE_OPEN_IN_EDITOR` (409) | Makale kullanıcının kendi editör sekmesinde açık | Sekmeyi kapatmasını iste, ~2 dakika sonra dene |
 | `ARTICLE_SUSPENDED` (423) | Yönetici makaleyi durdurmuş | Yazılamaz; kullanıcıya söyle |
 | `ARTICLE_DELETED` (409) | Makale çöp kutusunda | İstenirse `restore` |
+| `ON_APPROVAL_REQUIRED` (400) | `submit`: onaydan sonra ne olacağı seçilmemiş | Kullanıcıya sor: `publish` (kendiliğinden yayın) mi, `wait` (kendisi yayınlar ya da zamanlar) mı |
+| `ALREADY_APPROVED` (409) | Makale onaylı | Kullanıcı https://uzaycaginda.org/paylasimlarim?durum=onaylanan sayfasından yayınlar ya da zamanlar |
+| `INVITE_LIMIT` (429) | Günde en çok 20 ortak yazar eklenebilir | Bekle |
 | `TERMS_REQUIRED` (400) | Gönderim koşulları onaylanmamış | İletideki metni kullanıcıya göster; onaylarsa `accept_terms: true` |
 | `ALREADY_IN_REVIEW` (409) | Zaten incelemede | Bir şey yapma |
 | `CONTENT_REQUIRED`, `CATEGORY_REQUIRED` (400) | `submit`: içerik ya da kategori boş | Tamamla |

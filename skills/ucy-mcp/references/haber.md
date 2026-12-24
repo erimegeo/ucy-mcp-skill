@@ -8,7 +8,9 @@ Güncel belge: https://uzaycaginda.org/dokumanlar/haber-mcp.md
 |---|---|---|
 | Oku | `list` | En yeni haberler, yeniden eskiye. Yayındakiler ve kendi haberlerin. Alan: `limit` (1–50, varsayılan 20). |
 | Oku | `get` | Haberin tamamı. Alan: `id` ya da `slug`. |
-| Yaz | `create` | Yeni haber. |
+| Oluştur | `create` | Yeni haber. |
+| Oluştur, Düzenle | `upload_image` | Bilgisayardaki görsel için yükleme bağlantısı; dönen `url` `image_url` ya da `images[].url` alanına yazılır, `create`'te aynı `id` verilir. |
+| Oku, Oluştur, Düzenle | `format` | İçerik HTML biçimlerinin kısa rehberi (tablo, formül, grafik dahil). |
 | Düzenle | `update` | Var olan haberi değiştirir. Verilmeyen alan değişmez. |
 | Sil | `archive` | Yayındaki haberi arşivler; sitede görünmez olur. Geri alınabilir. Alan: `id`. |
 | Sil | `restore` | Arşivdeki haberi yeniden yayınlar. "Onaysız yayın" ister. Alan: `id`. |
@@ -35,7 +37,7 @@ Güncel belge: https://uzaycaginda.org/dokumanlar/haber-mcp.md
 | `excerpt` | evet | Özet, en çok 300 karakter. Yayındakiler genelde 220–300 karakter, 1–2 cümle. |
 | `content` | evet | HTML, en çok 60.000 karakter. |
 | `sources` | evet | 1–10 kaynak: `{ "title", "url" (https), "description" (isteğe bağlı) }`. |
-| `category` | hayır | Aşağıdaki 16 kategoriden biri, yazımı birebir. Verilmezse `Starship`. |
+| `category` | hayır | Aşağıdaki 19 kategoriden biri, yazımı birebir. Verilmezse `Starship`. |
 | `image_url` | hayır | Kapak: doğrudan görsel dosyasının https adresi. |
 | `image_source_url` | hayır | Kapağın yayımlandığı sayfa. Verilmezse ilk kaynak. |
 | `images` | hayır | İçerik görselleri, en çok 10 (aşağıda). |
@@ -71,7 +73,7 @@ Site içeriği temizler. Sitenin kendi depolaması dışındaki görseller, `pic
 - **`image_url` yoksa:** Site ilk kaynağın önizleme görselini (og:image / twitter:image) eklemeyi dener.
 - **Kaynak listesi:** Görselin kaynağı listede yoksa "Kapak görseli" adıyla kaynaklara eklenir. Kaynak sayısı 10 ise eklenmez.
 - **Alınamazsa:** Haber yine oluşur. Yanıtta `image: "skipped"` ve `image_error` gelir.
-- **`update`:** Kapak görseli değişmez. MCP ile kapak sonradan eklenemez ya da değiştirilemez. Kapak `skipped` olduysa bunu kullanıcıya açıkça söyle; kapak sitede elle değiştirilebilir.
+- **`update`:** Kapak `image_url` (ve `image_source_url`) ile eklenir ya da değişir, `remove_image: true` ile kalkar. Kapak `skipped` olduysa başka bir dosya adresiyle `update`'te yeniden dene ve kullanıcıya söyle.
 - **İçerik görseli verdiysen kapağı da sen ver:** `image_url` vermezsen site ilk kaynağın önizleme görselini kapak yapar. Bu görsel içerik görsellerinden biriyle aynı olabilir. Bu yüzden içerik görseli kullanıyorsan kapağı `image_url` ile kendin seç ve içerikte tekrar etme.
 
 ## İçerik görselleri (`images`)
@@ -104,7 +106,8 @@ Uzun ve görselle desteklenebilen haberlerde kullan. Kısa haberde 0–2, uzun v
 ## `update`
 
 - **Alanlar:** `id` zorunlu; `title`, `excerpt`, `content`, `category`, `sources` ve `images`. Verilmeyen alan değişmez.
-- **Değişmeyenler:** Adres ve kapak görseli değişmez.
+- **Değişmeyen:** Adres değişmez.
+- **Yayındaki haber:** "Onaysız yayın: Haber" izni yoksa değiştirilemez (`PUBLISH_NOT_ALLOWED`); kullanıcı sitede düzenler.
 - **Değişiklik yoksa:** Hiçbir alan verilmezse `NO_CHANGES` döner.
 - **İçerik görselleri:**
   - `images` yalnız `content` ile birlikte işe yarar; yeni `content` içindeki yer tutuculara yerleşir.
@@ -142,5 +145,5 @@ Uzun ve görselle desteklenebilen haberlerde kullan. Kısa haberde 0–2, uzun v
 - **`create` taslak oluşturdu:** Hesapta "Onaysız yayın: Haber" izni yok. Taslağı bir editör ya da yönetici yayınlar; kullanıcıya bunu söyle.
 - **`ON_HOLD`:** Haber incelemede. İnceleme bitene kadar bekle.
 - **`SOURCES_INVALID`:** Bir kaynak adresi geçersiz ya da https değil. Adresi düzelt.
-- **Görsel `skipped`:** Görsel eklenmedi. `image_error` kodunu kullanıcıya bildir. İçerik görseli başka bir doğrudan dosya adresiyle `update`'te yeniden denenebilir. Kapak MCP ile yeniden denenemez.
+- **Görsel `skipped`:** Görsel eklenmedi. `image_error` kodunu kullanıcıya bildir. İçerik görseli başka bir doğrudan dosya adresiyle `update`'te yeniden denenebilir; kapak da.
 - **`NEWS_ID_CONFLICT` ya da `SLUG_CONFLICT`:** Haber zaten oluşmuş olabilir. `list` ile bak, yoksa tekrar dene.

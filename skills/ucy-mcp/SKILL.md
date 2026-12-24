@@ -14,8 +14,9 @@ Uzay Çağında Yolculuk, Türkçe bir uzay bilimi iletişim platformudur: haber
 ## Başlamadan önce
 
 1. **Araçlara bak.** `haber`, `makale`, `starship` ya da `ansiklopedi` yoksa bağlantı kurulmamış ya da anahtarda o türün izni yoktur. Kullanıcıya [references/kurulum.md](references/kurulum.md)'deki adımları anlat. Anahtarı sohbete yapıştırmasını isteme: anahtar hesabın kendisi gibidir, istemcinin ayarlarına girilir.
-2. **İzinli işlemlere bak.** Her aracın şemasındaki `action` listesi yalnız bu anahtarın yapabildiği işlemleri içerir. Listede olmayan işlemi deneme, `ACTION_NOT_ALLOWED` döner. Örneğin `update` yoksa düzenleme izni yoktur; kullanıcıya bunu söyle.
-3. **İşe göre ilgili referansı oku.**
+2. **İzinli işlemlere bak.** Her aracın şemasındaki `action` listesi yalnız bu anahtarın yapabildiği işlemleri içerir. Listede olmayan işlemi deneme, `ACTION_NOT_ALLOWED` döner. Okuma, oluşturma, düzenleme ve silme izinleri birbirini kapsamaz: örneğin `update` yoksa düzenleme izni yoktur, yeni içerik açarak dolanma; kullanıcıya hangi iznin eksik olduğunu söyle.
+3. **Erişim yoksa:** kullanıcı kimliğini doğrulayıp https://uzaycaginda.org/hesap/duzenle#mcp adresinden başvurur.
+4. **İşe göre ilgili referansı oku.** Sunucunun kendi kısa biçim rehberi de her yazma aracının `format` işlemindedir; bu skill'le çelişirse sunucununki geçerlidir.
 
 | İş | Araç | Oku |
 |---|---|---|
@@ -29,7 +30,7 @@ Uzay Çağında Yolculuk, Türkçe bir uzay bilimi iletişim platformudur: haber
 
 ## Temel ilkeler
 
-**Kullanıcının adına, herkesin önünde yazıyorsun.** Her yazma işlemi kullanıcının hesabıyla yapılır. "Onaysız yayın" izni varsa içerik anında yayına çıkar; haber ve Starship güncellemeleri sitenin Discord kanalına da duyurulabilir. Makale hiçbir zaman doğrudan yayınlanmaz: taslak olarak kaydedilir, yayına sitede editör alır.
+**Kullanıcının adına, herkesin önünde yazıyorsun.** Her yazma işlemi kullanıcının hesabıyla yapılır. "Onaysız yayın" izni varsa içerik anında yayına çıkar; haber ve Starship güncellemeleri sitenin Discord kanalına da duyurulabilir. Makale her zaman editör onayından geçer; onaydan sonra ne olacağını kullanıcı gönderirken seçer (bkz. Makale).
 
 Onay kuralı:
 - İstek bir yazma fiili içeriyorsa ("siteye at", "paylaş", "yayınla", "düzelt", "ekle") o işlem onaylıdır.
@@ -54,7 +55,7 @@ Onay kuralı:
 - Görsel adresini asla uydurma, tahmin etme ya da biçimini değiştirme. Yalnız açtığın sayfada gördüğün doğrudan dosya adresini ver: https; JPEG, PNG, WebP, GIF ya da AVIF; en çok 10 MB.
 - Sayfasında yeniden kullanımın açıkça yasaklandığı görseli kullanma.
 - Ansiklopedide yalnız özgür lisanslı görsel kullan: Wikimedia Commons'ta kamu malı, CC BY ya da CC BY-SA; NASA ve ESA'nın kamu malı görselleri.
-- Kendi çizdiğin grafik ya da kart yalnız makalede kullanılabilir (`upload_image`); çizim olduğu belli olsun, gerçek fotoğraf gibi sunma.
+- Bilgisayardaki dosya bütün araçlarda `upload_image` ile yüklenir. Kendi çizdiğin grafik ya da kartı en çok makalede kullan; çizim olduğu belli olsun, gerçek fotoğraf gibi sunma.
 - Görseli site kendisi indirir. İndiremezse işlem yine yapılır ve yanıtta `image: "skipped"` ile `image_error` gelir. Bunu kullanıcıya bildir.
 
 **Dil: sade ve doğal Türkçe.**
@@ -65,7 +66,7 @@ Onay kuralı:
 - Tarih "7 Aralık 2026" biçiminde, sayılar "10 milyar", "4.250 kg", "8,4 kW" biçiminde yazılır.
 
 **Sınırları boşa harcama.**
-- Başarılı her yazma işlemi günlük sınıra sayılır: `create`, `update`, `delete`, `restore`, `archive`, `unarchive`, `upload_image`, makalede ayrıca `submit`, `set_authors`, `leave`, `delete_draft`, `unpublish`. Gereksiz `update` yapma.
+- Başarılı her yazma işlemi günlük sınıra sayılır: `create`, `update`, `delete`, `restore`, `archive`, `unarchive`, `upload_image`, makalede ayrıca `submit`, `set_authors`, `leave`, `delete_draft`, `unpublish`; yüklenen her dosya da. Sınır kişi başınadır, bütün anahtarlar birlikte sayılır. Gereksiz `update` yapma.
 - Hız sınırı aşılırsa `RATE_LIMITED` döner, `Retry-After` kadar bekle.
 
 **Hataları doğru ele al.**
@@ -85,9 +86,9 @@ Onay kuralı:
    - özet en çok 300 karakter,
    - içerik HTML; `<p>`, `<h2>`, `<strong>`, `<em>`, `<a>`, `<blockquote>`, `<ul>`/`<ol>`.
    - Kaynak listesini içeriğe yazma, `sources` alanına koy.
-4. Kategori seç (16 sabit kategoriden biri). Kapak için `image_url` ver. Uzun ve görsel bir haberse `images` ile içerik görselleri ekle; yer tutucu `<p>{{gorsel:1}}</p>` biçimindedir ve iki görsel arasında en az bir paragraf olmalıdır.
+4. Kategori seç (19 sabit kategoriden biri). Kapak için `image_url` ver. Uzun ve görsel bir haberse `images` ile içerik görselleri ekle; yer tutucu `<p>{{gorsel:1}}</p>` biçimindedir ve iki görsel arasında en az bir paragraf olmalıdır.
 5. Onay kuralına göre (yukarıda) önizleme göster ya da doğrudan `create` çağır.
-6. Yanıttaki `status` alanına bak. `published` hemen yayında demektir, `draft` editör onayı bekler. Kullanıcıya `url`'yi ve atlanan görselleri bildir.
+6. Yanıttaki `status` alanına bak. `published` hemen yayında demektir, `draft` taslaktır; onu sitede bir editör ya da yönetici yayınlar. "Onaysız yayın" izni yoksa yayındaki haber de değiştirilemez. Kullanıcıya `url`'yi ve atlanan görselleri bildir.
 
 Ayrıntı, alan sınırları ve örnek çağrı: [references/haber.md](references/haber.md).
 
@@ -98,7 +99,7 @@ Ayrıntı, alan sınırları ve örnek çağrı: [references/haber.md](reference
 3. Bilgisayardaki görseller için `upload_image` çağır, dosyaları verilen bağlantıya `curl` ile gönder. Görseller 16:9 olsun.
 4. `create` çağır: `title`, `excerpt`, `category`, `tags`, `content` (HTML), `references`, kapak ve `images`. Metinde görsel yeri `<p>{{gorsel:1}}</p>`, kaynak rozeti `{{kaynak:1}}`.
 5. Kullanıcıya `edit_url`'yi ver ve makalenin **taslak** olduğunu söyle.
-6. Kullanıcı isterse `submit` ile editöre gönder; gönderim koşullarını ona göster, onun yerine onaylama.
+6. Kullanıcı isterse `submit` ile editöre gönder. Önce ona sor: editör onaylayınca makale kendiliğinden yayına mı girsin (`on_approval: "publish"`), yoksa onaylı olarak beklesin mi (`"wait"`)? Zamanlamak isteyen `"wait"` seçer; onaydan sonra https://uzaycaginda.org/paylasimlarim?durum=onaylanan sayfasından kendisi yayınlar ya da zamanlar. Gönderim koşullarını ona göster, onun yerine onaylama.
 
 Düzenlerken önce `get`, sonra `version` ile `update`. Yayındaki makalede değişiklik ayrı bir taslak kopyasına yazılır. Ayrıntı: [references/makale.md](references/makale.md).
 
@@ -109,7 +110,7 @@ Kısa, kaynak adresli bir güncellemedir:
 - görünen metin en çok 400 karakter,
 - `source_url` zorunludur ve içerikte bağlantı olarak geçmelidir.
 
-Aynı kaynak için ikinci güncelleme `DUPLICATE_SOURCE` verir. Yetki yoksa güncelleme onaya (`pending`) düşer; yayınlanınca Discord'a da gider. Ayrıntı: [references/starship.md](references/starship.md).
+Aynı kaynak için ikinci güncelleme `DUPLICATE_SOURCE` verir. "Onaysız yayın" izni yoksa güncelleme onaya (`pending`) düşer ve yayındaki güncelleme değiştirilemez; yayınlanınca Discord'a da gider. Ayrıntı: [references/starship.md](references/starship.md).
 
 ### Ansiklopedi
 
@@ -118,8 +119,8 @@ Aynı kaynak için ikinci güncelleme `DUPLICATE_SOURCE` verir. Yetki yoksa gün
 3. **Görselleri yükle.** `upload_image` ile önce yükle; dönen `src`, `srcset` ve diğer alanlarla görsel bloğunu kendin yaz.
 4. **Yeni madde için `create` çağır.** `title`, `slug` ve `article_type` zorunludur, ayrıca `content_html`, `infobox_data`, `references`, `meta_description` ve `categories` ver. `status` verilmezse sayfa taslak olur.
 5. **Var olan madde için `update` çağır.** Şunlara dikkat et:
-   - `update` sayfanın içeriğini **tamamen değiştirir**: `content_html`, `infobox_data`, `references`, `meta_description` ve kategoriler verilmezse boşalır.
-   - Bu yüzden önce `get` ile tüm alanları al. Yalnız değişen yeri değiştir; HTML'i yeniden biçimlendirme ya da "düzeltme". Sonra her şeyi geri gönder.
+   - Verilmeyen alan değişmez. Verilen alan eskisinin **tamamının** yerine geçer: `content_html` gönderiyorsan maddenin bütün içeriğini gönder.
+   - Bu yüzden önce `get` ile oku. Yalnız değişen yeri değiştir; HTML'i yeniden biçimlendirme ya da "düzeltme".
    - `base_revision_number` (get'teki `revision_number`) ve yayında `edit_summary` zorunludur.
 6. **Biçime uy.** HTML biçimi sitenin diğer maddeleriyle birebir aynı olmalı: kaynak rozetleri, bölüm başlıkları, iç bağlantılar, tablolar, zaman damgaları, formüller, grafikler, "Dış Bağlantılar". Bkz. [references/ansiklopedi-bicim.md](references/ansiklopedi-bicim.md).
 7. **Ne yazılacak, ne doğrulanacak?** `wanted` sitede bağlantı verilen ama yazılmamış maddeleri, `check_queue` doğrulanacak maddeleri sırayla verir. Doğrulamada yalnız kaynakla kanıtlanan hatayı en küçük değişiklikle düzelt, emin olamadığını işaretle ve sonucu `check_record` ile kaydet.
@@ -134,7 +135,7 @@ Yalnız site yöneticisinin anahtarında bulunur ve hiçbir şey yazmaz. Akşam 
 
 Kısa ve somut yaz:
 - ne yapıldı (oluşturuldu, güncellendi, gönderildi, arşivlendi);
-- son durum (`published`, `draft` ya da `pending`) ve bunun anlamı ("editör onayı bekliyor" gibi);
+- son durum (`published`, `draft` ya da `pending`) ve bunun anlamı ("editör onayı bekliyor" gibi); onaylı makalede kullanıcının sitede ne yapacağı;
 - sitedeki adres (`url`; makale taslağında `edit_url`);
 - eklenen ve atlanan görseller, atlananın hata kodu ve sebebi;
 - emin olunamayan bilgiler.

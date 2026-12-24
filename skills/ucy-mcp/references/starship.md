@@ -9,8 +9,9 @@ Starship anlık akışı (`/starship/anlik`), SpaceX Starship programıyla ilgil
 | İzin | İşlem | Ne yapar |
 |---|---|---|
 | Oku | `list` | Yayındaki en yeni güncellemeler ve kendi onay bekleyenlerin. Alan: `limit` (1–50, varsayılan 20). |
-| Yaz | `create` | Yeni güncelleme. |
-| Düzenle | `update` | Başlığı, içeriği ya da kaynağı değiştirir. Alanlar: `id` zorunlu; `title`, `content`, `source_url` (verilmeyen değişmez). |
+| Oluştur | `create` | Yeni güncelleme. |
+| Oluştur, Düzenle | `upload_image` | Bilgisayardaki görsel için yükleme bağlantısı; dönen `url` `image_url`'e yazılır, `create`'te aynı `id` verilir. |
+| Düzenle | `update` | Başlığı, içeriği ya da kaynağı değiştirir. Alanlar: `id` zorunlu; `title`, `content`, `source_url`, `image_url`, `image_source_url`, `remove_image` (verilmeyen değişmez). |
 | Sil | `delete` | Arşivler: geri alınabilir, sitede görünmez olur, Discord mesajı silinir. Alan: `id`. |
 | Sil | `restore` | Arşivdekini geri getirir: onaysız yayın varsa yayınlanır, yoksa onaya düşer. Alan: `id`. |
 
@@ -18,7 +19,7 @@ Starship anlık akışı (`/starship/anlik`), SpaceX Starship programıyla ilgil
 - **Ön koşul:** Hesabın Starship paylaşma yetkisi olmalı; yoksa `NO_STARSHIP_PERMISSION`.
 - **Onaysız yayın:**
   - Bu izin varsa güncelleme hemen yayınlanır.
-  - Yoksa onay kuyruğuna (`pending`) düşer.
+  - Yoksa onay kuyruğuna (`pending`) düşer; yayındaki güncelleme de değiştirilemez (`PUBLISH_NOT_ALLOWED`).
   - Yanıtta `id`, `status` ve `url` gelir.
 - **Başkasının güncellemesi:** Yalnız tam yetkiyle işlenebilir.
 - **Yayındakini düzenleme:** Yayındaki bir güncelleme düzenlenince Discord'daki eski mesaj silinir ve güncel hâliyle yeniden gönderilir.

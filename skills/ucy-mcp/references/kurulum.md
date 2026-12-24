@@ -6,7 +6,8 @@ Bu adımları **kullanıcı** yapar; ajan yalnız yol gösterir. Ajan hesap açm
 
 ## Ön koşullar
 
-- **MCP erişimi:** Bir site yöneticisi kullanıcının hesabına MCP erişimi açmış olmalı. Açılınca e-posta ve site bildirimi gelir. Erişim yoksa ayarlarda MCP sekmesi görünmez; kullanıcı yöneticiye başvurur.
+- **Kimlik doğrulama:** Hesabın kimliği doğrulanmış olmalı: https://uzaycaginda.org/hesap-dogrula
+- **MCP erişimi:** Kullanıcı https://uzaycaginda.org/hesap/duzenle#mcp adresinden başvurur: istediği erişimleri (her türde Oku, Oluştur, Düzenle, Sil ayrı) seçer ve ne için kullanacağını yazar. Yöneticiler onaylayınca e-posta ve site bildirimi gelir.
 - **İki adımlı doğrulama:** Hesapta açık olmalı. Kapalıysa "Yeni bağlantı" düğmesi kapalıdır; önce **Güvenlik** bölümünden açılır. OAuth onayı da ikinci faktör ister.
 - **Hesap durumu:** Hesap askıda olmamalı.
 - **İçeriğe göre ek yetki:** Haber yazmak için hesabın sitede haber paylaşma yetkisi, Starship paylaşmak için Starship paylaşma yetkisi gerekir. MCP, sitenin kullanıcıya tanıdığından fazlasını yaptırmaz.
@@ -80,11 +81,11 @@ Uzak sunucu ekle. Tür sorulursa HTTP ya da "Streamable HTTP" seç. Başlık ad�
 
 Yönetici her kişiye içerik türü başına işlem izinleri verir. Bir araç, anahtarda o türün en az bir izni varsa görünür.
 
-| Tür (araç) | Oku | Yaz | Düzenle | Sil |
+| Tür (araç) | Oku | Oluştur | Düzenle | Sil |
 |---|---|---|---|---|
-| Starship (`starship`) | `list` | `create` | `update` | `delete` (arşivler), `restore` |
+| Starship (`starship`) | `list` | `create`, `upload_image` | `update`, `upload_image` | `delete` (arşivler), `restore` |
 | Ansiklopedi (`ansiklopedi`) | `search`, `get`, `categories`, `wanted`, `check_queue` | `create`, `upload_image` | `update`, `check_record` | `archive`, `unarchive` |
-| Haber (`haber`) | `list`, `get` | `create` | `update` | `archive`, `restore` |
+| Haber (`haber`) | `list`, `get`, `format` | `create`, `upload_image`, `format` | `update`, `upload_image`, `format` | `archive`, `restore` |
 | Makale (`makale`) | `list`, `get`, `options` | `create`, `upload_image` | `update`, `submit`, `set_authors`, `leave` | `delete_draft`, `unpublish`, `delete`, `restore` |
 | Site raporu (`rapor`) | `summary` ve bölüm işlemleri | – | – | – |
 
@@ -96,7 +97,7 @@ Yönetici her kişiye içerik türü başına işlem izinleri verir. Bir araç, 
 
 ## Sık sorunlar
 
-- **MCP sekmesi yok:** Hesaba erişim açılmamış. Kullanıcı yöneticiye başvurur.
+- **MCP bölümünde yalnız başvuru görünüyor:** Hesaba erişim henüz açılmamış. Kullanıcı oradan başvurur ya da başvurusunun durumuna bakar.
 - **Anahtar oluşturma düğmesi kapalı:** İki adımlı doğrulama kapalı. Kullanıcı önce onu açar.
 - **Onay sayfası "uygulama tanınmıyor" diyor:** Claude'da başka bir kayıt biçimi seçilmiş olabilir. Bağlayıcı silinip otomatik kayıt (DCR) ile yeniden eklenir.
 - **ChatGPT API anahtarı alanı göstermiyor:** ChatGPT yalnız OAuth destekler. Kimlik doğrulamada OAuth seçilir, anahtar gerekmez.

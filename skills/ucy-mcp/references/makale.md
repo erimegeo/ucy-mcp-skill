@@ -2,7 +2,7 @@
 
 Güncel belge: https://uzaycaginda.org/dokumanlar/makale-mcp.md
 
-Sitedeki makale editörünün karşılığıdır: kullanıcı editörde ne yapabiliyorsa bu araçla da yapılır. Tek farkı yayındır: araç **yayınlamaz**. Makale taslak olarak yazılır, `submit` ile editöre gider, yayına sitede bir editör alır.
+Sitedeki makale editörünün karşılığıdır: kullanıcı editörde ne yapabiliyorsa bu araçla da yapılır. Tek farkı yayındır: araç **yayınlayamaz ve zamanlayamaz**. Makale taslak olarak yazılır, `submit` ile editöre gider ve editör onayından geçer; onaydan sonrası aşağıda (Yayın akışı).
 
 **Haber mi, makale mi?** Güncel bir olayı kısa ve kaynaklı duyuran yazı haberdir (`haber`). Bir konuyu derinlemesine anlatan, eğitici, tarihî ya da analiz türü uzun yazı makaledir. Bir kavramın ya da kurumun tarafsız başvuru maddesi ise ansiklopediye gider (`ansiklopedi`).
 
@@ -12,9 +12,10 @@ Sitedeki makale editörünün karşılığıdır: kullanıcı editörde ne yapab
 |---|---|---|
 | Oku | `list` | Makalelerin, yeniden eskiye. Alanlar: `status`, `query` (başlıkta arama), `everyone: true` (herkesin yayındakileri), `limit` (1–50, varsayılan 20). Çöptekiler yalnız `status: "deleted"` ile gelir. |
 | Oku | `get` | Makalenin tamamı (`id` ya da `slug`). Kendi makalende `version`, `editor_notes` ve varsa `draft_copy` da gelir. |
-| Oku | `options` | Kategoriler, kaynak türleri ve alanları, sınırlar, gönderim koşulları. |
-| Yaz | `create` | Yeni makaleyi taslak olarak kaydeder. Yalnız `title` zorunlu. |
-| Yaz | `upload_image` | Bilgisayardaki görseli yüklemek için 15 dakikalık bağlantı verir. |
+| Oku, Oluştur, Düzenle | `options` | Kategoriler, kaynak türleri ve alanları, sınırlar, gönderim koşulları. |
+| Oku, Oluştur, Düzenle | `format` | İçerik HTML biçimlerinin kısa rehberi. |
+| Oluştur | `create` | Yeni makaleyi taslak olarak kaydeder. Yalnız `title` zorunlu. |
+| Oluştur, Düzenle | `upload_image` | Bilgisayardaki görseli yüklemek için 15 dakikalık bağlantı verir. Yeni makale oluşturma izni, var olan makale düzenleme izni ister. |
 | Düzenle | `update` | Verilen alanları değiştirir, diğerlerine dokunmaz. |
 | Düzenle | `submit` | Makaleyi editör incelemesine gönderir. |
 | Düzenle | `set_authors` | Ortak yazar ekler, çıkarır (`add_authors`, `remove_authors`: kullanıcı adları). Yalnız ana yazar ya da makalenin editörü yapabilir. |
@@ -33,9 +34,22 @@ Yalnız kullanıcının **yazarı olduğu** makaleler değiştirilebilir. "Tam y
 | `draft` | Taslak | Makaleye |
 | `review` | Editör incelemesinde | Makaleye |
 | `revision` | Editör düzeltme istedi ya da yayındaki makalenin yeni hâli inceleniyor | Makaleye |
+| `ready` | Onaylı, yayınlanmayı ya da zamanını bekliyor | Makaleye, ama onay ve zamanlama düşer; önce kullanıcıya sor |
 | `published` | Yayında | Ayrı **taslak kopyasına** (`saved_to: "draft_copy"`); okurların gördüğü değişmez |
 | `suspended`, `on_hold` | Yönetici durdurmuş | Yazılamaz (`ARTICLE_SUSPENDED`) |
 | `deleted` | Çöp kutusunda | Önce `restore` |
+
+## Yayın akışı
+
+1. `create` taslak açar.
+2. `submit` editöre gönderir. `on_approval` zorunludur ve kararı kullanıcı verir:
+   - `"publish"`: editör onayladığı anda yayına girer.
+   - `"wait"`: onaylı (`ready`) bekler, kullanıcıya bildirim gider, **kendiliğinden yayınlanmaz**.
+3. `"wait"` seçildiyse onaydan sonra kullanıcı https://uzaycaginda.org/paylasimlarim?durum=onaylanan sayfasına girip kendisi yayınlar ya da gün ve saat (Türkiye saati) vererek zamanlar; zamanı aynı yerden değiştirir. **Zamanlama yalnız bu yolla yapılır.** "Cuma 20.00'de yayınla" diyen kullanıcıya bunu anlat ve `"wait"` ile gönder.
+4. Editör düzeltme isterse durum `revision` olur; `get` `editor_notes` verir. Düzelt, yeniden `submit` et (seçim yeniden sorulur).
+5. Onaylı makalede içerik, kapak ya da kaynak değişirse onay ve zamanlama düşer, makale yeniden editöre gider.
+
+`get` ve `list` kendi makalelerinde `on_approval`, onaylılarda `scheduled_at` ve `next_step` verir.
 
 ## Yeni makale: iş akışı
 
@@ -109,9 +123,8 @@ Diğer türler ve izinli değerler `options` yanıtındadır. Tarihler `YYYY-AA-
    - Bağlantı 15 dakika geçerlidir, süresi dolarsa aynı `id` ile yeniden iste. Bağlantıyı kimseyle paylaşma.
    - Yüklediklerinin **hepsini tek** `create`/`update` çağrısında kullan: makalede kullanılmayan dosya sonraki kayıtta silinir.
 
-**İçerik görseli:** `{ "url", "source_url", "source_name", "caption", "alt", "size", "position" }`.
+**İçerik görseli:** `{ "url", "source_url", "source_name", "caption", "alt" }`. Sayfa hepsini 16:9 ve tam genişlikte gösterir.
 - `caption` görselin altındaki açıklama, `alt` ekran okuyucu için kısa tarif. İkisini de Türkçe yaz.
-- `size`: `small`, `medium`, `large` (varsayılan). `position`: `left`, `center` (varsayılan), `right`. Yazılı kart ve şemada `large` kullan.
 - Yerini kendi paragrafındaki yer tutucu belirler: `<p>{{gorsel:1}}</p>`. Numara, `images` listesindeki sıradır (o çağrı için). İki görsel arasında en az bir paragraf metin olsun.
 - Görsel, anlattığı paragrafın hemen ardına gelir. Kapağı içerikte tekrarlama.
 - `images` yalnız `content` ile birlikte işler.
@@ -135,7 +148,8 @@ Alınamayan görsel makaleyi engellemez: yer tutucusu silinir, yanıtta `image: 
 - Başlık, özet, içerik ve kategori dolu olmalıdır.
 - **Gönderim koşulları:** ilk gönderimde `TERMS_REQUIRED` döner ve koşulların metni iletidedir. Metni kullanıcıya **olduğu gibi** göster. Kullanıcı kendi ağzından onaylarsa `accept_terms: true` ile yeniden çağır; onun yerine onaylama. Koşullar içeriğin nasıl üretildiğiyle ilgili maddeler de içerir: metni sen yazdıysan bunu kullanıcıya hatırlat, kararı o versin.
 - **Yayındaki makale:** `submit` taslak kopyasını gönderir ve makale, editör onaylayana kadar **yayından kalkar**. Bunu göndermeden önce söyle.
-- `ALREADY_IN_REVIEW`: zaten incelemede, bir şey yapma.
+- `ON_APPROVAL_REQUIRED`: yayın seçimi verilmemiş; kullanıcıya sor (Yayın akışı).
+- `ALREADY_IN_REVIEW`: zaten incelemede, bir şey yapma. `ALREADY_APPROVED`: onaylı; kullanıcı sitede yayınlar ya da zamanlar.
 
 ## Örnek `create` çağrısı
 
@@ -154,7 +168,7 @@ Alınamayan görsel makaleyi engellemez: yer tutucusu silinir, yanıtta `image: 
   "image_url": "…yüklenen kapağın url'si…",
   "image_source_name": "Uzay Çağında Yolculuk",
   "images": [
-    { "url": "…yüklenen kartın url'si…", "caption": "Işığın bir saniyede, bir günde ve bir yılda aldığı yol", "alt": "Üç basamaklı uzaklık karşılaştırması", "size": "large" }
+    { "url": "…yüklenen kartın url'si…", "caption": "Işığın bir saniyede, bir günde ve bir yılda aldığı yol", "alt": "Üç basamaklı uzaklık karşılaştırması" }
   ]
 }
 ```
@@ -165,3 +179,4 @@ Yanıt: `id`, `slug`, `status: "draft"`, `edit_url`, `cover`, `images`, varsa `w
 - `UNKNOWN_REFERENCE`: metinde listede olmayan bir kaynak numarası var.
 - `EXTERNAL_IMAGES`: içerikte başka siteden bağlanan görsel var; `images` ile ekle.
 - `ADJACENT_IMAGES`: iki görsel art arda duruyor.
+- "N. formül…", "N. grafik…": sayfada bozuk görünecek parça; düzeltip `update` et.

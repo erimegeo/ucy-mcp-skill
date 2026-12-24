@@ -13,7 +13,7 @@ Skill yalnız bilgi ve yönergedir; içinde anahtar ya da sır yoktur. Güncel k
 
 Skill tek başına siteye bağlanmaz; Claude'un önce UCY MCP sunucusuna bağlı olması gerekir.
 
-1. Hesabına MCP erişimi açılmış olmalı (bir site yöneticisi açar) ve iki adımlı doğrulama açık olmalı.
+1. Hesabının kimliği doğrulanmış olmalı (https://uzaycaginda.org/hesap-dogrula). Sonra https://uzaycaginda.org/hesap/duzenle#mcp adresinden MCP erişimine başvur; yöneticiler onaylayınca erişimin açılır. Hesabında iki adımlı doğrulama da açık olmalı.
 2. Bağlan:
    - **Claude uygulaması / claude.ai ve ChatGPT:** Anahtar gerekmez. Özel bağlayıcı ekle, adres `https://uzaycaginda.org/api/mcp`, giriş yöntemi OAuth. Açılan sayfada giriş yapıp iki adımlı doğrulama koduyla onayla.
    - **Claude Code:** `https://uzaycaginda.org/hesap/duzenle#mcp` adresinden bir anahtar oluştur, sonra:
@@ -57,7 +57,7 @@ Bağlantı ve skill kuruluyken Claude'a doğal biçimde yaz:
 - "Ansiklopedideki turksat-6a maddesinde fırlatma saatini kaynağıyla düzelt."
 - "Ansiklopediye Kármán çizgisi maddesini yaz, taslak olarak kaydet."
 
-Claude yazmadan önce var olan içeriğe bakar ve kaynakları açıp okur. Kendi yazdığı uzun metni yayınlamadan önce sana gösterir; makaleyi hiç yayınlamaz, taslak olarak kaydeder. İş bitince sonucu ve adresi bildirir.
+Claude yazmadan önce var olan içeriğe bakar ve kaynakları açıp okur. Kendi yazdığı uzun metni yayınlamadan önce sana gösterir; makaleyi yayınlamaz: taslak olarak kaydeder, sen isteyince editöre gönderir. İş bitince sonucu ve adresi bildirir.
 
 ## İçerik
 
